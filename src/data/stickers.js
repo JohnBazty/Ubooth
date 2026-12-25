@@ -70,4 +70,21 @@ export const palette = [
   ['Arctic Powder', '#f1f6f4'], ['Mystic Mint', '#d9e8e3'], ['Forsythia', '#ffc801'],
   ['Deep Saffron', '#ff9932'], ['Nocturnal', '#114c5a'], ['Oceanic Noir', '#172b36'],
 ]
-export const fonts = ['DM Sans', 'Playfair Display', 'Georgia', 'Courier New']
+export const fontFamilies = {
+  'DM Sans': '"DM Sans Variable", "DM Sans", sans-serif',
+  'Playfair Display': '"Playfair Display Variable", "Playfair Display", Georgia, serif',
+  'Caveat': '"Caveat", cursive',
+  'Dancing Script': '"Dancing Script", cursive',
+  'Pacifico': '"Pacifico", cursive',
+  'Fredoka': '"Fredoka", sans-serif',
+  'Poppins': '"Poppins", sans-serif',
+  'Space Grotesk': '"Space Grotesk", sans-serif',
+  'Cormorant Garamond': '"Cormorant Garamond", Georgia, serif',
+  'Abril Fatface': '"Abril Fatface", Georgia, serif',
+  'Bebas Neue': '"Bebas Neue", sans-serif',
+  'Space Mono': '"Space Mono", monospace',
+  'Georgia': 'Georgia, serif',
+  'Courier New': '"Courier New", monospace',
+}
+
+export const fonts = Object.keys(fontFamilies)

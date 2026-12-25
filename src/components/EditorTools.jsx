@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Check, Images, RotateCcw } from 'lucide-react'
 import { adjustments, defaultAdjustments, filters } from '../data/filters'
 import { categories, frameById, frames } from '../data/frames'
-import { fonts, palette, stickerCategories, stickerColors, stickers } from '../data/stickers'
+import { fontFamilies, fonts, palette, stickerCategories, stickerColors, stickers } from '../data/stickers'
 import { layoutById, samples } from '../data/layouts'
 import PhotoStrip, { Photo } from './PhotoStrip'
 
@@ -196,9 +196,17 @@ export default function EditorTools({ tab, session, update, shotIndex, setShotIn
   if (tab === 'Text') return <>
     <label className="field">Strip title<input value={session.text.title} maxLength={40} onChange={event => setText({ title: event.target.value })} /></label>
     <label className="field">Message<input value={session.text.message} maxLength={100} onChange={event => setText({ message: event.target.value })} /></label>
-    <label className="field">Font<select value={session.text.font} onChange={event => setText({ font: event.target.value })}>
-      {fonts.map(font => <option key={font}>{font}</option>)}
-    </select></label>
+    <fieldset className="editor-filter-scope">
+      <legend>Font</legend>
+      <div className="font-picker-grid" role="group" aria-label="Strip font">
+        {fonts.map(font => <button type="button" key={font} className="font-pick-btn"
+          aria-pressed={session.text.font === font}
+          style={{ fontFamily: fontFamilies[font] }}
+          onClick={() => setText({ font })}>
+          {font}
+        </button>)}
+      </div>
+    </fieldset>
     <Slider label="Text size" min={9} max={27} value={session.text.size} change={size => setText({ size })} unit="px" />
     <label className="field color-label">Text color<input type="color" value={session.text.color || frame.ink} onChange={event => setText({ color: event.target.value })} /></label>
     <label className="check-label"><input type="checkbox" checked={session.text.date} onChange={event => setText({ date: event.target.checked })} /> Add date stamp</label>

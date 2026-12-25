@@ -1,10 +1,6 @@
 import { frameById } from '../data/frames'
 import { photoFilter } from '../data/filters'
-
-const fontFamilies = {
-  'DM Sans': '"DM Sans Variable", sans-serif',
-  'Playfair Display': '"Playfair Display Variable", Georgia, serif',
-}
+import { fontFamilies } from '../data/stickers'
 
 export function Photo({ shot, adjustments, alt = '', className = '', loading, fetchPriority }) {
   const zoom = Math.max(1, Number(shot.zoom ?? 1))

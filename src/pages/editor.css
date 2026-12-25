@@ -125,6 +125,30 @@
   background: #182a35;
   border-color: #3e6070;
 }
+.font-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.font-pick-btn {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--control-line);
+  border-radius: 9px;
+  background: var(--surface-card);
+  color: var(--ink);
+  font-size: .95rem;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.font-pick-btn[aria-pressed="true"] {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: var(--ink-on-teal);
+}
 .editor-page .editor-finish {
   position: sticky; z-index: 3; bottom: 0; margin-block-start: 12px;
   background: var(--paper); padding-block: 8px max(8px, var(--safe-edge)); border-top: 1px solid var(--line);
