@@ -5,6 +5,17 @@ import { loadSupabase } from '../lib/supabase'
 import BrandMark from './BrandMark'
 import '../pages/account.css'
 
+const LIVE_SITE_URL = 'https://ubooth.cantay-351061.workers.dev'
+
+function authRedirectUrl() {
+  const configured = import.meta.env?.VITE_SITE_URL?.trim().replace(/\/+$/, '')
+  if (configured) return configured + '/sign-in'
+  if (typeof window !== 'undefined' && !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(window.location.origin)) {
+    return window.location.origin + '/sign-in'
+  }
+  return LIVE_SITE_URL + '/sign-in'
+}
+
 function readUrlAuthError() {
   if (typeof window === 'undefined') return ''
   const search = new URLSearchParams(window.location.search)
@@ -118,7 +129,7 @@ export default function AuthPanel({ initialMode = 'sign-in', modal = false, onCl
         onAuthenticated?.()
       } else if (activeMode === 'forgot') {
         const result = await supabase.auth.resetPasswordForEmail(cleanEmail, {
-          redirectTo: window.location.origin + '/sign-in',
+          redirectTo: authRedirectUrl(),
         })
         if (result.error) throw result.error
         setNotice('If an account exists for ' + cleanEmail + ', a password reset link is on the way.')
@@ -126,7 +137,7 @@ export default function AuthPanel({ initialMode = 'sign-in', modal = false, onCl
         const result = await supabase.auth.signUp({
           email: cleanEmail,
           password,
-          options: { emailRedirectTo: window.location.origin + '/sign-in' },
+          options: { emailRedirectTo: authRedirectUrl() },
         })
         if (result.error) throw result.error
         if (result.data.session) {
