@@ -1,6 +1,6 @@
 import { Aperture, ArrowRight, Camera, Check, FlipHorizontal2, RotateCcw, SwitchCamera, Timer, Upload, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { Link, Navigate, useLocation } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import { useSession } from '../context/PhotoBoothContext'
 import { layoutById, samples } from '../data/layouts'
 import { filters, photoFilter } from '../data/filters'
@@ -13,12 +13,11 @@ const delays = [3, 5, 10]
 
 export default function BoothPage() {
   const { session, update } = useSession()
-  const { state } = useLocation()
   const layout = layoutById(session.layoutId)
   const { camera, shots } = session
   const [capture, setCapture] = useState(null)
   const [selectedSlot, setSelectedSlot] = useState(null)
-  const [modalOpen, setModalOpen] = useState(() => Boolean(state?.autoCamera))
+  const [modalOpen, setModalOpen] = useState(false)
   const [flashing, setFlashing] = useState(false)
   const [autoMode, setAutoMode] = useState(true)
   const [justCaptured, setJustCaptured] = useState(null)
@@ -26,7 +25,6 @@ export default function BoothPage() {
   const [captureError, setCaptureError] = useState('')
   const liveCamera = useBoothCamera()
   const fileInputRef = useRef(null)
-  const startedAutoCamera = useRef(false)
   const [uploading, setUploading] = useState(false)
   const complete = Boolean(layout) && shots.length === layout.count
   const capturing = Boolean(capture)
@@ -42,12 +40,6 @@ export default function BoothPage() {
     document.body.style.overflow = 'hidden'
     return () => { document.body.style.overflow = previous }
   }, [modalOpen])
-
-  useEffect(() => {
-    if (!state?.autoCamera || startedAutoCamera.current || !layout || session.mode === 'upload') return
-    startedAutoCamera.current = true
-    liveCamera.start()
-  }, [state?.autoCamera, layout, session.mode])
 
   useEffect(() => {
     if (!justCaptured) return
