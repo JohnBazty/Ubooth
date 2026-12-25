@@ -2,15 +2,9 @@
 
 ## Database
 
-Ubooth uses Supabase project `qoqzhwgtxkmfyngjhrxd`. The database schema is versioned in `supabase/migrations/`.
+Ubooth uses hosted Postgres in the [Ubooth Supabase project](https://supabase.com/dashboard/project/qoqzhwgtxkmfyngjhrxd). The live database is the source of truth for the schema.
 
 - `photobooth_sessions` stores layout keys and editor state for saved sessions. Signed-in users can access only their own sessions.
 - `photobooth-photos` is a private Storage bucket for JPEG, PNG and WebP files. Store objects under `<user-id>/<session-id>/<filename>` and keep object paths in the session state when needed. Delete a session's files through the Storage API when removing the session.
 
-To deploy pending migrations, authenticate with the Supabase CLI, then run:
-
-```sh
-supabase link --project-ref qoqzhwgtxkmfyngjhrxd
-supabase db push --dry-run
-supabase db push
-```
+Manage tables in the [Table Editor](https://supabase.com/dashboard/project/qoqzhwgtxkmfyngjhrxd/editor) and apply SQL changes in the [SQL Editor](https://supabase.com/dashboard/project/qoqzhwgtxkmfyngjhrxd/sql). Database changes take effect in Supabase when applied. GitHub tracks the app and its database documentation.
