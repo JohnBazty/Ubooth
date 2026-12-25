@@ -1,3 +1,86 @@
+.result-backdrop-mat {
+  display: grid;
+  place-items: center;
+  padding: clamp(20px, 4vw, 34px) clamp(22px, 5vw, 42px);
+  border-radius: 14px;
+  box-shadow: 0 12px 28px -14px #1020294a;
+  max-width: 100%;
+}
+.result-backdrop-mat .strip {
+  box-shadow: 0 14px 28px -8px #1020294d;
+}
+.backdrop-picker {
+  padding: 14px;
+  margin-block-end: 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--grad-panel);
+}
+.backdrop-picker-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 10px;
+  margin-block-end: 10px;
+}
+.backdrop-picker-head h2 {
+  font: 800 1.02rem "DM Sans Variable", sans-serif;
+  letter-spacing: 0;
+}
+.backdrop-picker-current {
+  font-size: .8rem;
+  font-weight: 700;
+  color: var(--teal);
+}
+.backdrop-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.backdrop-swatch {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1.5px solid var(--control-line);
+  border-radius: 10px;
+  background: var(--surface-card);
+  color: var(--ink);
+  transition: transform 140ms ease-out, border-color 140ms ease-out;
+}
+.backdrop-swatch.is-none {
+  background:
+    repeating-conic-gradient(color-mix(in oklab, var(--line) 55%, transparent) 0% 25%, transparent 0% 50%) 50% / 12px 12px,
+    var(--surface-card);
+  color: var(--muted);
+}
+.backdrop-swatch[aria-pressed="true"],
+.backdrop-swatch-custom.is-active {
+  border-color: var(--teal);
+  outline: 2.5px solid var(--teal);
+  outline-offset: 2px;
+}
+.backdrop-swatch-custom {
+  cursor: pointer;
+  overflow: hidden;
+  background: conic-gradient(from 0deg, #ff9932, #ffc801, #5ec5d8, #f2c1d1, #ff9932);
+  color: #102029;
+}
+.backdrop-swatch-custom input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .backdrop-swatch:hover { transform: translateY(-1px); }
+}
+
 .export-panel h2 { font: 800 1.12rem "DM Sans Variable", sans-serif; letter-spacing: 0; }
 .export-panel p { margin-block-start: 10px; }
 .export-panel p + button { margin-block-start: 8px; }

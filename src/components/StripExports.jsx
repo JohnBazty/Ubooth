@@ -4,10 +4,11 @@ import { createPortal } from 'react-dom'
 import { encodeStrip, renderStrip } from '../utils/renderStrip'
 import './StripExports.css'
 
-export default function StripExports({ previewRef, frameId, layout }) {
+export default function StripExports({ previewRef, frameId, layout, backdrop }) {
   const [files, setFiles] = useState(null)
   const [error, setError] = useState(false)
   const [retry, setRetry] = useState(0)
+  const backdropKey = backdrop ? backdrop.id + ':' + (backdrop.color ?? '') : 'none'
 
   useEffect(() => {
     const strip = previewRef.current?.querySelector('.strip')
@@ -24,7 +25,7 @@ export default function StripExports({ previewRef, frameId, layout }) {
 
     async function prepare(version) {
       try {
-        const canvas = await renderStrip(strip, frameId)
+        const canvas = await renderStrip(strip, frameId, backdrop)
         const blobs = await Promise.all([encodeStrip(canvas, 'image/png'), encodeStrip(canvas, 'image/jpeg')])
         canvas.width = canvas.height = 1
         if (version !== revision) return
@@ -61,9 +62,9 @@ export default function StripExports({ previewRef, frameId, layout }) {
       observer.disconnect()
       revoke()
     }
-  }, [previewRef, frameId, retry])
+  }, [previewRef, frameId, backdropKey, retry])
 
-  const filename = 'little-moments-' + layout.id
+  const filename = 'pose-and-cons-' + layout.id
   const printWidth = layout.columns > 1 || layout.count === 1 ? '4in' : '2in'
 
   return <div className="export-panel">

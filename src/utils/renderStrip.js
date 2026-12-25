@@ -171,26 +171,63 @@ function drawSticker(ctx, sticker, origin, scale) {
   ctx.restore()
 }
 
-export async function renderStrip(strip, frameId) {
+function paintBackdrop(ctx, backdrop, width, height) {
+  if (!backdrop || backdrop.type === 'none') return
+  if (backdrop.type === 'solid') {
+    ctx.fillStyle = backdrop.color
+    ctx.fillRect(0, 0, width, height)
+    return
+  }
+  if (backdrop.type === 'gradient' && Array.isArray(backdrop.colors) && backdrop.colors.length >= 2) {
+    const gradient = ctx.createLinearGradient(0, 0, width * 0.85, height)
+    gradient.addColorStop(0, backdrop.colors[0])
+    gradient.addColorStop(1, backdrop.colors[1])
+    ctx.fillStyle = gradient
+    ctx.fillRect(0, 0, width, height)
+  }
+}
+
+export async function renderStrip(strip, frameId, backdrop = null) {
   const images = [...strip.querySelectorAll('.strip-window > img')]
   await Promise.all([document.fonts.ready, ...images.map(image => image.decode())])
 
   const bounds = strip.getBoundingClientRect()
   if (!bounds.width || !bounds.height || !images.length) throw new Error('The strip preview is unavailable.')
-  const scale = Math.min(1200 / bounds.width, 4096 / bounds.height)
+  const hasBackdrop = Boolean(backdrop && backdrop.type !== 'none')
+  const padX = hasBackdrop ? Math.round(bounds.width * 0.24) : 0
+  const padY = hasBackdrop ? Math.round(Math.max(bounds.width * 0.22, bounds.height * 0.08)) : 0
+  const totalWidth = bounds.width + padX * 2
+  const totalHeight = bounds.height + padY * 2
+  const maxWidth = hasBackdrop ? 1400 : 1200
+  const scale = Math.min(maxWidth / totalWidth, 4096 / totalHeight)
   const canvas = document.createElement('canvas')
-  canvas.width = Math.ceil(bounds.width * scale)
-  canvas.height = Math.ceil(bounds.height * scale)
+  canvas.width = Math.ceil(totalWidth * scale)
+  canvas.height = Math.ceil(totalHeight * scale)
   const ctx = canvas.getContext('2d', { alpha: false })
   if (!ctx) throw new Error('Canvas is unavailable in this browser.')
-  ctx.scale(canvas.width / bounds.width, canvas.height / bounds.height)
+  ctx.scale(canvas.width / totalWidth, canvas.height / totalHeight)
 
-  ctx.fillStyle = getComputedStyle(strip).backgroundColor
+  const stripBg = getComputedStyle(strip).backgroundColor
+  if (hasBackdrop) {
+    paintBackdrop(ctx, backdrop, totalWidth, totalHeight)
+    ctx.save()
+    ctx.shadowColor = 'rgba(16, 32, 41, 0.28)'
+    ctx.shadowBlur = 22
+    ctx.shadowOffsetY = 10
+    ctx.fillStyle = stripBg
+    ctx.fillRect(padX, padY, bounds.width, bounds.height)
+    ctx.restore()
+  }
+
+  ctx.save()
+  ctx.translate(padX, padY)
+  ctx.fillStyle = stripBg
   ctx.fillRect(0, 0, bounds.width, bounds.height)
   paintFrameTexture(ctx, frameById(frameId), bounds.width, bounds.height)
   images.forEach(image => drawPhoto(ctx, image, bounds, scale))
   strip.querySelectorAll('.strip-footer > *').forEach(element => drawFooterText(ctx, element, bounds))
   strip.querySelectorAll('.placed-sticker').forEach(element => drawSticker(ctx, element, bounds, scale))
+  ctx.restore()
   return canvas
 }
 
