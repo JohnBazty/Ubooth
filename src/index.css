@@ -119,7 +119,7 @@ input[type="color"] { width: 44px; height: 44px; padding: 4px; cursor: pointer; 
 .check-label input { accent-color: var(--teal); }
 .result-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: clamp(18px, 5vw, 65px); }
 .result-copy .actions { margin-top: 14px; }
-.export-panel { border-top: 1px solid var(--line); margin-top: 22px; padding-top: 10px; }
+.result-copy .result-session-actions { border-top: 1px solid var(--line); margin-top: 22px; padding-top: 14px; }
 .export-panel p { font-size: .88rem; }
 @media (max-width: 980px) {
   .wrap { width: calc(100% - 48px); }

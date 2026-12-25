@@ -1,0 +1,93 @@
+import { Download, Printer } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { encodeStrip, renderStrip } from '../utils/renderStrip'
+import './StripExports.css'
+
+export default function StripExports({ previewRef, frameId, layout }) {
+  const [files, setFiles] = useState(null)
+  const [error, setError] = useState(false)
+  const [retry, setRetry] = useState(0)
+
+  useEffect(() => {
+    const strip = previewRef.current?.querySelector('.strip')
+    if (!strip) return
+    let revision = 0
+    let timer
+    let urls = []
+    let size = ''
+
+    function revoke() {
+      urls.forEach(url => URL.revokeObjectURL(url))
+      urls = []
+    }
+
+    async function prepare(version) {
+      try {
+        const canvas = await renderStrip(strip, frameId)
+        const blobs = await Promise.all([encodeStrip(canvas, 'image/png'), encodeStrip(canvas, 'image/jpeg')])
+        canvas.width = canvas.height = 1
+        if (version !== revision) return
+        const [png, jpg] = blobs.map(blob => URL.createObjectURL(blob))
+        urls = [png, jpg]
+        const printImage = new Image()
+        printImage.src = png
+        await printImage.decode()
+        if (version === revision) setFiles({ png, jpg })
+      } catch {
+        if (version === revision) {
+          revoke()
+          setError(true)
+        }
+      }
+    }
+
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect
+      const nextSize = width + ':' + height
+      if (!width || !height || size === nextSize) return
+      size = nextSize
+      window.clearTimeout(timer)
+      setFiles(null)
+      setError(false)
+      revoke()
+      const version = ++revision
+      timer = window.setTimeout(() => prepare(version), 120)
+    })
+    observer.observe(strip)
+    return () => {
+      revision += 1
+      window.clearTimeout(timer)
+      observer.disconnect()
+      revoke()
+    }
+  }, [previewRef, frameId, retry])
+
+  const filename = 'little-moments-' + layout.id
+  const printWidth = layout.columns > 1 || layout.count === 1 ? '4in' : '2in'
+
+  return <div className="export-panel">
+    <h2>Save or print</h2>
+    <div className="actions export-actions">
+      {files ? <>
+        <a className="button button-primary" href={files.png} download={filename + '.png'}><Download size={16} aria-hidden="true" /> Download PNG</a>
+        <a className="button button-outline" href={files.jpg} download={filename + '.jpg'}><Download size={16} aria-hidden="true" /> Download JPG</a>
+      </> : <>
+        <button className="button button-primary" disabled><Download size={16} aria-hidden="true" /> Download PNG</button>
+        <button className="button button-outline" disabled><Download size={16} aria-hidden="true" /> Download JPG</button>
+      </>}
+      <button className="button button-outline" type="button" disabled={!files} onClick={() => window.print()}>
+        <Printer size={16} aria-hidden="true" /> Print
+      </button>
+    </div>
+    {!files && !error && <p role="status">Preparing your photo strip…</p>}
+    {error && <><p className="error" role="alert">The strip could not be prepared. Try again.</p>
+      <button type="button" className="button button-outline" onClick={() => setRetry(value => value + 1)}>Retry export</button></>}
+    {files && createPortal(
+      <section className="strip-print-sheet" aria-label="Printable photo strip">
+        <img src={files.png} alt="Finished photo strip" style={{ '--print-width': printWidth }} />
+      </section>,
+      document.body,
+    )}
+  </div>
+}

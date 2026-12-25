@@ -1,0 +1,156 @@
+import { frameById } from '../data/frames'
+import { applyPhotoFilters } from './canvasFilters'
+import { paintFrameTexture } from './frameTexture'
+
+function boxWithin(rect, origin) {
+  return { x: rect.left - origin.left, y: rect.top - origin.top, width: rect.width, height: rect.height }
+}
+
+function roundedPath(ctx, { x, y, width, height }, radius) {
+  ctx.beginPath()
+  ctx.roundRect(x, y, width, height, Math.max(0, radius))
+}
+
+function drawPhoto(ctx, image, origin, scale) {
+  const window = image.parentElement
+  const border = getComputedStyle(window)
+  const style = getComputedStyle(image)
+  const inner = boxWithin(image.getBoundingClientRect(), origin)
+  const outer = boxWithin(window.getBoundingClientRect(), origin)
+  const radius = parseFloat(border.borderTopLeftRadius)
+  const borderWidth = parseFloat(border.borderTopWidth)
+  if (borderWidth) {
+    roundedPath(ctx, outer, radius)
+    ctx.fillStyle = border.borderTopColor
+    ctx.fill()
+  }
+  if (!inner.width || !inner.height) return
+
+  // Match object-fit: cover and the image's object-position before applying mirroring.
+  const ratio = Math.max(inner.width / image.naturalWidth, inner.height / image.naturalHeight)
+  const cropWidth = inner.width / ratio
+  const cropHeight = inner.height / ratio
+  const [left, top] = style.objectPosition.split(' ').map(position => parseFloat(position) / 100)
+  const cropX = (image.naturalWidth - cropWidth) * left
+  const cropY = (image.naturalHeight - cropHeight) * top
+
+  ctx.save()
+  roundedPath(ctx, inner, radius - borderWidth)
+  ctx.clip()
+  ctx.translate(inner.x, inner.y)
+  if (style.scale?.startsWith('-1')) {
+    ctx.translate(inner.width, 0)
+    ctx.scale(-1, 1)
+  }
+
+  if ('filter' in ctx) {
+    ctx.filter = style.filter
+    ctx.drawImage(image, cropX, cropY, cropWidth, cropHeight, 0, 0, inner.width, inner.height)
+  } else {
+    const tile = document.createElement('canvas')
+    tile.width = Math.max(1, Math.round(inner.width * scale))
+    tile.height = Math.max(1, Math.round(inner.height * scale))
+    const pixels = tile.getContext('2d', { willReadFrequently: true })
+    pixels.drawImage(image, cropX, cropY, cropWidth, cropHeight, 0, 0, tile.width, tile.height)
+    applyPhotoFilters(pixels, tile.width, tile.height, style.filter)
+    ctx.drawImage(tile, 0, 0, inner.width, inner.height)
+    tile.width = tile.height = 1
+  }
+  ctx.restore()
+}
+
+function setFont(ctx, style) {
+  ctx.font = style.fontStyle + ' ' + style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily
+  ctx.fillStyle = style.color
+  ctx.direction = style.direction
+  ctx.textBaseline = 'alphabetic'
+}
+
+function lineBaseline(ctx, y, height) {
+  const { fontBoundingBoxAscent, fontBoundingBoxDescent } = ctx.measureText('Ag')
+  return y + (height + fontBoundingBoxAscent - fontBoundingBoxDescent) / 2
+}
+
+function drawFooterText(ctx, element, origin) {
+  const content = element.firstChild
+  if (!content || !content.textContent.trim()) return
+  const style = getComputedStyle(element)
+  roundedPath(ctx, boxWithin(element.getBoundingClientRect(), origin), parseFloat(style.borderTopLeftRadius))
+  ctx.fillStyle = style.backgroundColor
+  ctx.fill()
+
+  const range = document.createRange()
+  const lines = []
+  let offset = 0
+  const segments = typeof Intl.Segmenter === 'function'
+    ? Array.from(new Intl.Segmenter().segment(content.textContent), part => part.segment)
+    : Array.from(content.textContent)
+  for (const character of segments) {
+    range.setStart(content, offset)
+    offset += character.length
+    range.setEnd(content, offset)
+    const { x, y, width, height } = boxWithin(range.getBoundingClientRect(), origin)
+    if (!width) continue
+    const line = lines.at(-1)
+    if (line && line.y === y) {
+      line.text += character
+      line.left = Math.min(line.left, x)
+      line.right = Math.max(line.right, x + width)
+    } else {
+      lines.push({ text: character, left: x, right: x + width, y, height })
+    }
+  }
+  setFont(ctx, style)
+  ctx.textAlign = 'center'
+  for (const line of lines) {
+    ctx.fillText(line.text.trim().replace(/\s+/g, ' '), (line.left + line.right) / 2, lineBaseline(ctx, line.y, line.height))
+  }
+}
+
+function drawSticker(ctx, sticker, origin, scale) {
+  const style = getComputedStyle(sticker)
+  const rect = boxWithin(sticker.getBoundingClientRect(), origin)
+  ctx.save()
+  ctx.translate(rect.x + rect.width / 2, rect.y + rect.height / 2)
+  ctx.rotate((parseFloat(style.rotate) || 0) * Math.PI / 180)
+  ctx.shadowColor = '#172b36'
+  ctx.shadowOffsetY = scale
+  ctx.shadowBlur = scale * 2
+  ctx.textAlign = 'center'
+  setFont(ctx, style)
+  const height = parseFloat(style.lineHeight)
+  ctx.fillText(sticker.textContent, 0, lineBaseline(ctx, -sticker.offsetHeight / 2, height))
+  ctx.restore()
+}
+
+export async function renderStrip(strip, frameId) {
+  const images = [...strip.querySelectorAll('.strip-window > img')]
+  await Promise.all([document.fonts.ready, ...images.map(image => image.decode())])
+
+  const bounds = strip.getBoundingClientRect()
+  if (!bounds.width || !bounds.height || !images.length) throw new Error('The strip preview is unavailable.')
+  const scale = Math.min(1200 / bounds.width, 4096 / bounds.height)
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.ceil(bounds.width * scale)
+  canvas.height = Math.ceil(bounds.height * scale)
+  const ctx = canvas.getContext('2d', { alpha: false })
+  if (!ctx) throw new Error('Canvas is unavailable in this browser.')
+  ctx.scale(canvas.width / bounds.width, canvas.height / bounds.height)
+
+  ctx.fillStyle = getComputedStyle(strip).backgroundColor
+  ctx.fillRect(0, 0, bounds.width, bounds.height)
+  paintFrameTexture(ctx, frameById(frameId), bounds.width, bounds.height)
+  images.forEach(image => drawPhoto(ctx, image, bounds, scale))
+  strip.querySelectorAll('.strip-footer > *').forEach(element => drawFooterText(ctx, element, bounds))
+  strip.querySelectorAll('.placed-sticker').forEach(element => drawSticker(ctx, element, bounds, scale))
+  return canvas
+}
+
+export function encodeStrip(canvas, format) {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(blob => {
+      if (blob?.type === format) resolve(blob)
+      else reject(new Error('This browser could not encode ' + format + '.'))
+    }, format, format === 'image/jpeg' ? .94 : undefined)
+  })
+}
