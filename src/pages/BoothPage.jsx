@@ -1,19 +1,38 @@
-import { ArrowRight, Camera, FlipHorizontal2, RotateCcw, SwitchCamera } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { ArrowRight, Camera, Check, FlipHorizontal2, RotateCcw, SwitchCamera, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { useSession } from '../context/PhotoBoothContext'
 import { layoutById, samples } from '../data/layouts'
 import { filters } from '../data/filters'
 import { Photo } from '../components/PhotoStrip'
 import FlowHeader from '../components/FlowHeader'
+import './booth.css'
+
+const delays = [3, 5, 10]
 
 export default function BoothPage() {
   const { session, update } = useSession()
   const layout = layoutById(session.layoutId)
   const { camera, shots } = session
   const [capture, setCapture] = useState(null)
-  const preview = { ...samples[(shots.length + camera.angle) % samples.length], ...camera }
+  const [lastShot, setLastShot] = useState(null)
+  const [announcement, setAnnouncement] = useState('')
+  const actionRef = useRef(null)
+  const viewfinderRef = useRef(null)
+  const focusAfterCapture = useRef(null)
   const complete = shots.length === layout?.count
+  const capturing = Boolean(capture)
+  const nextIndex = capture?.index ?? shots.length
+  const preview = capture?.photo ?? (complete
+    ? shots[lastShot] ?? shots.at(-1)
+    : { ...samples[(nextIndex + camera.angle) % samples.length], ...camera })
+
+  function finishCapture() {
+    if (document.activeElement === actionRef.current) {
+      focusAfterCapture.current = capture.retakeButton ?? 'action'
+    }
+    setCapture(null)
+  }
 
   useEffect(() => {
     if (!capture) return
@@ -26,69 +45,138 @@ export default function BoothPage() {
           next[capture.index] = capture.photo
           return { shots: next }
         })
-        setCapture(null)
+        setLastShot(capture.index)
+        setAnnouncement('Shot ' + (capture.index + 1) + (capture.retakeButton ? ' replaced.' : ' captured.'))
+        finishCapture()
       }
     }, 1000)
     return () => window.clearTimeout(timer)
-  }, [capture]) // A capture snapshots camera settings before the countdown.
+  }, [capture]) // The countdown uses the settings saved with this shot.
+
+  useEffect(() => {
+    if (capturing) {
+      actionRef.current?.focus({ preventScroll: true })
+    } else if (focusAfterCapture.current) {
+      const target = focusAfterCapture.current === 'action' ? actionRef.current : focusAfterCapture.current
+      target?.focus()
+      focusAfterCapture.current = null
+    }
+  }, [capturing])
 
   if (!layout) return <Navigate to="/layouts" replace />
   if (session.mode === 'upload') return <Navigate to="/editor" replace />
 
-  function startCapture(index, retake = false) {
-    const sampleIndex = samples.findIndex(sample => sample.src === shots[index]?.src)
-    const pose = retake ? (Math.max(sampleIndex, 0) + 1) % samples.length : (index + camera.angle) % samples.length
-    setCapture({ index, remaining: camera.delay, photo: {
-      ...samples[pose], mirrored: camera.mirrored, filter: camera.filter,
+  function startCapture(index, retakeButton = null) {
+    const previousPose = samples.findIndex(sample => sample.src === shots[index]?.src)
+    let photo = samples[(index + camera.angle) % samples.length]
+    if (retakeButton) {
+      const nextPose = (previousPose + 1) % samples.length
+      const candidates = [...samples.slice(nextPose), ...samples.slice(0, nextPose)]
+      photo = candidates.find(sample => !shots.some(shot => shot.src === sample.src)) ?? candidates[0]
+    }
+    setAnnouncement('')
+    viewfinderRef.current?.scrollIntoView({ behavior: 'instant', block: 'nearest' })
+    setCapture({ index, retakeButton, remaining: camera.delay, photo: {
+      ...photo, mirrored: camera.mirrored, filter: camera.filter,
     } })
   }
-  const setCamera = values => update({ camera: { ...camera, ...values } })
 
-  return <main className="wrap flow-page booth-page" id="main">
+  function cancelCapture() {
+    setAnnouncement('Countdown canceled.')
+    finishCapture()
+  }
+
+  const setCamera = values => update(previous => ({ camera: { ...previous.camera, ...values } }))
+  const shotStatus = complete && !capturing ? 'All shots captured' : 'Shot ' + (nextIndex + 1) + ' of ' + layout.count
+
+  return <main className="wrap flow-page booth-page" id="main" onKeyDown={event => {
+    if (event.key === 'Escape' && capturing) cancelCapture()
+  }}>
     <FlowHeader step="Capture" back="/layouts" backLabel="Layouts" title="Strike a pose."
-      description="Try the booth with sample photos and a real countdown." />
-    <div className="booth-grid">
-      <div>
-        <div className="camera-preview">
-          <Photo shot={capture?.photo ?? preview} alt="Simulated camera preview" />
-          <span className="camera-status"><span /> Sample camera</span>
-          <span className="camera-shot">{complete && !capture ? 'All shots captured' : 'Shot ' + ((capture?.index ?? shots.length) + 1) + ' of ' + layout.count}</span>
-          <div className="countdown" role="status" aria-atomic="true" data-active={Boolean(capture)}>
-            {capture && <><span className="sr-only">Taking photo in </span>{capture.remaining}</>}
+      description={layout.name + ' · ' + layout.count + (layout.count === 1 ? ' photo' : ' photos')} />
+
+    <div className="booth-workspace">
+      <section className="booth-camera" aria-label="Sample camera">
+        <div ref={viewfinderRef} className="booth-viewfinder">
+          <Photo shot={preview} alt={complete && !capturing ? 'Captured photo preview' : 'Sample camera preview'} />
+          <div className="booth-viewfinder-meta">
+            <span>Sample camera</span>
+            <span>{shotStatus}</span>
           </div>
+          {capturing && <div className="booth-countdown" aria-hidden="true">
+            <span>{capture.remaining}</span>
+            <p>{capture.retakeButton ? 'Retaking shot ' + (capture.index + 1) : 'Hold that pose'}</p>
+          </div>}
+          <p className="sr-only" role="status" aria-atomic="true">
+            {capturing ? 'Taking shot ' + (capture.index + 1) + ' in ' + capture.remaining + ' seconds.' : announcement}
+          </p>
         </div>
-        <div className="camera-controls">
-          <label>Timer <select value={camera.delay} disabled={!!capture} onChange={event => setCamera({ delay: Number(event.target.value) })}>
-            {[3, 5, 10].map(seconds => <option key={seconds} value={seconds}>{seconds} sec</option>)}
-          </select></label>
-          <button type="button" className="button button-outline" disabled={!!capture} aria-pressed={camera.mirrored}
-            onClick={() => setCamera({ mirrored: !camera.mirrored })}><FlipHorizontal2 size={17} /> Mirror</button>
-          <button type="button" className="button button-outline" disabled={!!capture}
-            onClick={() => setCamera({ angle: (camera.angle + 3) % samples.length })}><SwitchCamera size={17} /> Switch pose</button>
-          <label className="camera-filter">Filter
-            <select disabled={!!capture} value={camera.filter} onChange={event => setCamera({ filter: event.target.value })}>
+
+        <div className="booth-controls" aria-label="Camera settings" role="group">
+          <fieldset className="booth-timer" disabled={capturing}>
+            <legend>Timer</legend>
+            <div className="booth-timer-options">
+              {delays.map(seconds => <label key={seconds}>
+                <input type="radio" name="booth-timer" value={seconds} checked={camera.delay === seconds}
+                  onChange={() => setCamera({ delay: seconds })} />
+                <span>{seconds} sec</span>
+              </label>)}
+            </div>
+          </fieldset>
+          <label className="booth-filter">Filter
+            <select value={camera.filter} disabled={capturing} onChange={event => setCamera({ filter: event.target.value })}>
               {filters.map(filter => <option value={filter.id} key={filter.id}>{filter.name}</option>)}
             </select>
           </label>
+          <div className="booth-camera-actions">
+            <button type="button" className="button button-outline" disabled={capturing} aria-pressed={camera.mirrored}
+              onClick={() => setCamera({ mirrored: !camera.mirrored })}><FlipHorizontal2 size={18} aria-hidden="true" /> Mirror</button>
+            <button type="button" className="button button-outline" disabled={capturing || complete}
+              onClick={() => setCamera({ angle: (camera.angle + 1) % samples.length })}><SwitchCamera size={18} aria-hidden="true" /> Switch pose</button>
+          </div>
+          {complete && <p className="booth-settings-note">Timer, filter, and mirror apply to your next retake.</p>}
         </div>
-      </div>
-      <aside className="panel booth-side">
-        <div className="shots-header"><h2>Your shots</h2>
-          <p className="muted" role="status">{shots.length} of {layout.count} captured</p></div>
-        <div className="shots">
-          {Array.from({ length: layout.count }, (_, index) => <div className="shot-row" key={index}>
-            {shots[index] ? <Photo shot={shots[index]} /> : <span className="empty-shot" aria-hidden="true"><Camera size={17} /></span>}
-            <span>Shot {index + 1}</span>
-            {shots[index] && <button className="icon-button" type="button" disabled={!!capture}
-              onClick={() => startCapture(index, true)} aria-label={'Retake shot ' + (index + 1)} title="Retake"><RotateCcw size={16} /></button>}
-          </div>)}
+      </section>
+
+      <aside className="booth-tray" aria-labelledby="booth-shots-title">
+        <div className="booth-tray-header">
+          <h2 id="booth-shots-title">Your shots</h2>
+          <span>{shots.length} / {layout.count}</span>
         </div>
+        <p>{shots.length ? 'Tap a photo to retake it.' : 'Your photos will appear here.'}</p>
+        <ol className="booth-contact-sheet">
+          {Array.from({ length: layout.count }, (_, index) => {
+            const shot = shots[index]
+            const label = 'Shot ' + (index + 1)
+            return <li key={index}>
+              {shot
+                ? <button className="booth-thumbnail" type="button" aria-label={'Retake ' + label.toLowerCase()} disabled={capturing}
+                    onClick={event => startCapture(index, event.currentTarget)}>
+                    <span className="booth-thumbnail-image"><Photo shot={shot} /></span>
+                    <span className="booth-thumbnail-label">{label}<RotateCcw size={14} aria-hidden="true" /></span>
+                  </button>
+                : <div className="booth-thumbnail booth-thumbnail-empty" data-next={index === nextIndex}>
+                    <span className="booth-thumbnail-image"><Camera size={20} aria-hidden="true" /></span>
+                    <span className="booth-thumbnail-label">{label}<span className="sr-only">, empty</span></span>
+                  </div>}
+            </li>
+          })}
+        </ol>
       </aside>
     </div>
-    <div className="flow-actions sticky-actions">
-      {capture ? <button className="button button-outline" onClick={() => setCapture(null)}>Cancel countdown</button>
-        : complete ? <Link className="button button-primary" to="/editor">Continue to editor <ArrowRight size={17} /></Link>
-          : <button className="button button-primary" onClick={() => startCapture(shots.length)}><Camera size={19} /> Capture shot {shots.length + 1}</button>}
+
+    <div className="booth-dock">
+      <div className="booth-dock-status">
+        {complete && !capturing && <Check size={17} aria-hidden="true" />}
+        <span>{capturing ? shotStatus : complete ? 'Ready to edit' : shots.length + ' of ' + layout.count + ' captured'}</span>
+      </div>
+      {complete && !capturing
+        ? <Link className="button button-primary" ref={actionRef} to="/editor">Continue to editor <ArrowRight size={17} aria-hidden="true" /></Link>
+        : <button type="button" className={'button ' + (capturing ? 'button-outline' : 'button-primary')} ref={actionRef}
+            onClick={capturing ? cancelCapture : () => startCapture(shots.length)}>
+            {capturing ? <><X size={18} aria-hidden="true" /> Cancel countdown</>
+              : <><Camera size={19} aria-hidden="true" /> Capture shot {shots.length + 1}</>}
+          </button>}
     </div>
   </main>
 }
