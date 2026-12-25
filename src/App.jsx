@@ -11,8 +11,23 @@ import ResultPage from './pages/ResultPage'
 function PageScroll() {
   const { pathname, hash } = useLocation()
   useEffect(() => {
-    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
-    else window.scrollTo(0, 0)
+    const heading = document.querySelector('main h1')
+    document.title = heading && pathname !== '/' ? heading.textContent + ' | Little Moments' : 'Little Moments | Online Photobooth'
+    if (hash) {
+      const target = document.getElementById(hash.slice(1))
+      const focusTarget = target?.querySelector('h2') ?? target
+      if (focusTarget) {
+        focusTarget.tabIndex = -1
+        focusTarget.focus({ preventScroll: true })
+        target.scrollIntoView()
+      }
+    } else {
+      window.scrollTo({ top: 0, behavior: 'instant' })
+      if (heading) {
+        heading.tabIndex = -1
+        heading.focus({ preventScroll: true })
+      }
+    }
   }, [pathname, hash])
   return null
 }

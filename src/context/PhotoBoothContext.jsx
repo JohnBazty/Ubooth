@@ -30,7 +30,7 @@ export function PhotoBoothProvider({ children }) {
     uploadUrls.current.forEach(url => URL.revokeObjectURL(url))
   }, [])
 
-  async function addUploads(files) {
+  async function addUploads(files, startNew = false) {
     if (files.length > 6) return 'Select up to six photos at once.'
     const version = ++uploadVersion.current
     const checked = await Promise.all(files.map(async file => {
@@ -50,8 +50,9 @@ export function PhotoBoothProvider({ children }) {
       uploads.forEach(photo => URL.revokeObjectURL(photo.src))
       return version === uploadVersion.current ? 'Choose photos your browser can open, such as JPG, PNG or WebP.' : null
     }
-    uploadUrls.current.push(...uploads.map(photo => photo.src))
-    update({ mode: 'upload', uploads, layoutId: null, shots: [] })
+    uploadUrls.current.forEach(url => URL.revokeObjectURL(url))
+    uploadUrls.current = uploads.map(photo => photo.src)
+    update({ ...(startNew ? freshSession() : {}), mode: 'upload', uploads, layoutId: null, shots: [] })
     return ''
   }
 

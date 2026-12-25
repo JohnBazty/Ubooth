@@ -3,6 +3,7 @@ import { Link, Navigate } from 'react-router-dom'
 import { useSession } from '../context/PhotoBoothContext'
 import { layoutById } from '../data/layouts'
 import PhotoStrip from '../components/PhotoStrip'
+import FlowHeader from '../components/FlowHeader'
 
 export default function ResultPage() {
   const { session, reset } = useSession()
@@ -10,11 +11,11 @@ export default function ResultPage() {
   if (!layout || session.shots.length < layout.count) return <Navigate to="/editor" replace />
 
   return <main className="wrap flow-page" id="main">
+    <FlowHeader step="Preview" upload={session.mode === 'upload'} title="Your little keepsake."
+      description="Your photo strip is ready to preview." />
     <div className="result-grid">
-      <div className="preview-stage result-stage"><PhotoStrip {...session} layout={layout} /></div>
+      <section className="preview-stage result-stage" aria-label="Finished photo strip"><PhotoStrip {...session} layout={layout} /></section>
       <div className="result-copy">
-        <h1>Your little keepsake.</h1>
-        <p>Your photo strip is ready to preview.</p>
         <div className="actions">
           <Link to="/editor" className="button button-outline"><ArrowLeft size={16} /> Edit again</Link>
           <Link to="/layouts" className="button button-primary" onClick={reset}><Plus size={18} /> Start new session</Link>

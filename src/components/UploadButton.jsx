@@ -3,7 +3,7 @@ import { Upload } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useSession } from '../context/PhotoBoothContext'
 
-export default function UploadButton({ label = 'Upload photos' }) {
+export default function UploadButton({ label = 'Upload photos', startNew = false }) {
   const input = useRef(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -16,7 +16,7 @@ export default function UploadButton({ label = 'Upload photos' }) {
     if (!files.length) return
     setBusy(true)
     setError('')
-    const message = await addUploads(files)
+    const message = await addUploads(files, startNew)
     setBusy(false)
     if (message) setError(message)
     if (message === '') navigate('/layouts')

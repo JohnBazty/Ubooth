@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Check } from 'lucide-react'
 import { adjustments, defaultAdjustments, filters } from '../data/filters'
 import { categories, frameById, frames } from '../data/frames'
 import { fonts, palette, stickers } from '../data/stickers'
@@ -17,6 +18,7 @@ export function Slider({ label, value, min, max, change, unit = '' }) {
 export default function EditorTools({ tab, session, update, shotIndex, setShotIndex, selectedId, setSelectedId }) {
   const [category, setCategory] = useState('All')
   const activeShot = session.shots[shotIndex ?? 0]
+  const filterIsMixed = shotIndex === null && session.shots.some(shot => shot.filter !== activeShot.filter)
   const frame = frameById(session.frameId)
   const activeSticker = session.stickers.find(sticker => sticker.id === selectedId)
   const setText = values => update(previous => ({ text: { ...previous.text, ...values } }))
@@ -46,7 +48,9 @@ export default function EditorTools({ tab, session, update, shotIndex, setShotIn
         return <button className="tool-tile" key={item.id} aria-pressed={session.frameId === item.id} disabled={!compatible}
           title={compatible ? item.name : 'Available for vertical strip layouts'}
           onClick={() => update(previous => ({ frameId: item.id, colors: { ...previous.colors, background: '' } }))}>
-          <span className="frame-thumb" aria-hidden="true"><PhotoStrip layout={miniature} shots={samples} frameId={item.id} /></span>
+          <span className="frame-thumb" aria-hidden="true"><PhotoStrip layout={miniature} shots={samples} frameId={item.id} />
+            {session.frameId === item.id && <span className="tile-check"><Check size={13} /></span>}
+          </span>
           {item.name}
         </button>
       })}
@@ -59,9 +63,10 @@ export default function EditorTools({ tab, session, update, shotIndex, setShotIn
       <option value="all">All photos</option>
       {session.shots.map((_, index) => <option key={index} value={index}>Shot {index + 1}</option>)}
     </select></label>
+    {filterIsMixed && <p className="muted tool-note">These shots use different filters. Choose a preset to match them.</p>}
     <Slider label="Intensity" min={0} max={100} value={activeShot.intensity} unit="%" change={intensity => setShot({ intensity })} />
     <div className="tool-grid filter-grid">
-      {filters.map(filter => <button key={filter.id} className="tool-tile" aria-pressed={activeShot.filter === filter.id}
+      {filters.map(filter => <button key={filter.id} className="tool-tile" aria-pressed={!filterIsMixed && activeShot.filter === filter.id}
         onClick={() => setShot({ filter: filter.id })}>
         <Photo shot={{ ...samples[0], filter: filter.id }} />{filter.name}
       </button>)}

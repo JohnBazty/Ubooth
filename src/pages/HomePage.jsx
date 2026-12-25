@@ -21,17 +21,15 @@ export default function HomePage() {
   return <main id="main">
     <section className="hero wrap">
       <div className="hero-copy">
-        <p className="eyebrow"><span className="eyebrow-dot" /> The little photo studio</p>
         <h1>Little moments,<br /><em>lasting memories.</em></h1>
         <p className="hero-description">A cozy online photobooth for silly faces, good friends, and the moments in between.</p>
         <div className="actions hero-actions">
           <Link to="/layouts" className="button button-primary" onClick={reset}><Camera size={19} /> Start Photobooth <ArrowRight size={17} /></Link>
-          <UploadButton />
+          <UploadButton startNew />
         </div>
         <a className="text-link hero-link" href="#how-it-works"><ArrowDown size={16} /> How it works</a>
       </div>
       <motion.div className="hero-art" initial={reduced ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .4 }}>
-        <div className="art-grid" aria-hidden="true" />
         <div className="hero-strip hero-strip-back" aria-hidden="true">
           <PhotoStrip layout={layoutById('triple')} shots={[samples[4], samples[2], samples[5]]} frameId="analog-film" />
         </div>

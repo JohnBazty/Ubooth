@@ -1,8 +1,9 @@
-import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
-import { Link, useNavigate } from 'react-router-dom'
+import { ArrowRight, Check } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import { useSession } from '../context/PhotoBoothContext'
 import { layouts, layoutById } from '../data/layouts'
 import UploadButton from '../components/UploadButton'
+import FlowHeader from '../components/FlowHeader'
 
 export default function LayoutPage() {
   const { session, chooseLayout } = useSession()
@@ -10,8 +11,8 @@ export default function LayoutPage() {
   const selected = layoutById(session.layoutId)
   const upload = session.mode === 'upload'
   return <main className="wrap flow-page" id="main">
-    <Link className="text-link" to="/"><ArrowLeft size={16} /> Home</Link>
-    <header className="page-heading"><h1>Pick a layout.</h1><p>{upload ? 'Choose how to arrange the photos you uploaded.' : 'A classic strip, a little collage, or a single favorite.'}</p></header>
+    <FlowHeader step="Layout" upload={upload} back="/" backLabel="Home" title="Pick a layout."
+      description={upload ? 'Choose how to arrange the photos you uploaded.' : 'A classic strip, a little collage, or a single favorite.'} />
     {upload && <div className="upload-summary">
       <div className="upload-thumbs">{session.uploads.map((photo, index) => <img key={photo.src} src={photo.src} alt={'Upload ' + (index + 1)} />)}</div>
       <span>{session.uploads.length} {session.uploads.length === 1 ? 'photo' : 'photos'} uploaded</span>
@@ -33,8 +34,10 @@ export default function LayoutPage() {
         </button>
       })}
     </div>
-    <div className="flow-actions">
-      {upload && selected && selected.count < session.uploads.length && <p className="muted">This layout uses the first {selected.count} {selected.count === 1 ? 'photo' : 'photos'}.</p>}
+    <div className="flow-actions sticky-actions">
+      <p className="selection-summary" role="status">{selected
+        ? selected.name + (upload && selected.count < session.uploads.length ? ' · Uses the first ' + selected.count + (selected.count === 1 ? ' photo' : ' photos') : '')
+        : 'Select a layout to continue'}</p>
       <button className="button button-primary" disabled={!selected} onClick={() => navigate(upload ? '/editor' : '/booth')}>Continue <ArrowRight size={18} /></button>
     </div>
   </main>
