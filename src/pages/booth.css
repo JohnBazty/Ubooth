@@ -422,9 +422,23 @@
   color: var(--paper);
 }
 .booth-shutter-ring:active .booth-shutter-inner { transform: scale(.92); }
+.booth-modal-retake {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 52px;
+  justify-content: center;
+  gap: 7px;
+  white-space: nowrap;
+  border-radius: 999px;
+  border: 1.5px solid #f1f6f459;
+  background: #102029cc;
+  backdrop-filter: blur(10px);
+  color: var(--paper);
+}
+.booth-modal-retake:focus-visible { outline-color: var(--yellow); }
 .booth-modal-done {
-  flex: 1 1 auto;
-  max-width: 210px;
+  flex: 1.25 1 0;
+  min-width: 0;
   min-height: 52px;
   justify-content: center;
   text-align: center;

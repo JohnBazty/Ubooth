@@ -363,30 +363,39 @@ export default function BoothPage() {
         </div>
 
         <div className="booth-modal-controls">
-          <button type="button" className="booth-modal-icon-btn" disabled={cameraBusy} aria-pressed={camera.mirrored}
-            aria-label="Mirror camera" onClick={() => setCamera({ mirrored: !camera.mirrored })}>
-            <FlipHorizontal2 size={19} strokeWidth={1.85} aria-hidden="true" />
-            <span>Mirror</span>
-          </button>
-
           {complete && !capturing
-            ? <Link className="button button-primary booth-modal-done" to="/editor" onClick={() => liveCamera.stop()}>
-                Edit strip <ArrowRight size={17} strokeWidth={2} aria-hidden="true" />
-              </Link>
-            : <button type="button" className={'booth-shutter-ring' + (capturing ? ' is-counting' : '')}
-                disabled={connecting || !live}
-                aria-label={capturing ? 'Cancel countdown' : (shots[activeSlot] ? 'Retake shot ' : 'Take shot ') + (activeSlot + 1)}
-                onClick={capturing ? cancelCapture : () => startCapture(activeSlot)}>
-                <span className="booth-shutter-inner">
-                  {capturing ? <X size={24} strokeWidth={2.5} aria-hidden="true" /> : <Aperture size={24} strokeWidth={2} aria-hidden="true" />}
-                </span>
-              </button>}
+            ? <>
+                <button type="button" className="button booth-modal-retake" disabled={connecting || !live}
+                  onClick={() => startCapture(activeSlot, true)}>
+                  <RotateCcw size={17} strokeWidth={2.1} aria-hidden="true" />
+                  <span>{layout.count === 1 ? 'Retake' : 'Retake #' + (activeSlot + 1)}</span>
+                </button>
+                <Link className="button button-primary booth-modal-done" to="/editor" onClick={() => liveCamera.stop()}>
+                  Edit strip <ArrowRight size={17} strokeWidth={2} aria-hidden="true" />
+                </Link>
+              </>
+            : <>
+                <button type="button" className="booth-modal-icon-btn" disabled={cameraBusy} aria-pressed={camera.mirrored}
+                  aria-label="Mirror camera" onClick={() => setCamera({ mirrored: !camera.mirrored })}>
+                  <FlipHorizontal2 size={19} strokeWidth={1.85} aria-hidden="true" />
+                  <span>Mirror</span>
+                </button>
 
-          <button type="button" className="booth-modal-icon-btn" disabled={cameraBusy || !liveCamera.canSwitch}
-            aria-label="Switch camera" onClick={() => liveCamera.switchCamera()}>
-            <SwitchCamera size={19} strokeWidth={1.85} aria-hidden="true" />
-            <span>Flip</span>
-          </button>
+                <button type="button" className={'booth-shutter-ring' + (capturing ? ' is-counting' : '')}
+                  disabled={connecting || !live}
+                  aria-label={capturing ? 'Cancel countdown' : (shots[activeSlot] ? 'Retake shot ' : 'Take shot ') + (activeSlot + 1)}
+                  onClick={capturing ? cancelCapture : () => startCapture(activeSlot)}>
+                  <span className="booth-shutter-inner">
+                    {capturing ? <X size={24} strokeWidth={2.5} aria-hidden="true" /> : <Aperture size={24} strokeWidth={2} aria-hidden="true" />}
+                  </span>
+                </button>
+
+                <button type="button" className="booth-modal-icon-btn" disabled={cameraBusy || !liveCamera.canSwitch}
+                  aria-label="Switch camera" onClick={() => liveCamera.switchCamera()}>
+                  <SwitchCamera size={19} strokeWidth={1.85} aria-hidden="true" />
+                  <span>Flip</span>
+                </button>
+              </>}
         </div>
       </div>
 
