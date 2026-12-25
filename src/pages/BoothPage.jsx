@@ -312,20 +312,24 @@ export default function BoothPage() {
           </div>
         </div>
 
-        {layout.count > 1 && <div className="booth-modal-strip" role="group" aria-label="Select or retake a shot">
+        {(layout.count > 1 || shots[0]) && <div className="booth-modal-strip" role="group" aria-label="Select or retake a shot">
           {Array.from({ length: layout.count }, (_, index) => {
             const shot = shots[index]
             const isCurrent = index === activeSlot
+            const singleRetake = layout.count === 1 && Boolean(shot)
             return <button type="button" key={index}
-              className={'booth-strip-slot' + (shot ? ' is-filled' : '') + (isCurrent ? ' is-next' : '')}
+              className={'booth-strip-slot' + (shot ? ' is-filled' : '') + (isCurrent ? ' is-next' : '') + (singleRetake ? ' is-single-retake' : '')}
               disabled={cameraBusy}
               aria-pressed={isCurrent}
               aria-label={shot ? 'Retake shot ' + (index + 1) : 'Select shot ' + (index + 1)}
               onClick={() => handleSlotTap(index)}>
-              {shot
+              {singleRetake
                 ? <><img src={shot.src} alt="" style={{ scale: shot.mirrored ? '-1 1' : undefined }} />
-                    <span className="booth-slot-badge" aria-hidden="true"><RotateCcw size={10} strokeWidth={2.5} /></span></>
-                : index + 1}
+                    <span className="booth-slot-retake-label"><RotateCcw size={13} strokeWidth={2.4} aria-hidden="true" /> Retake</span></>
+                : shot
+                  ? <><img src={shot.src} alt="" style={{ scale: shot.mirrored ? '-1 1' : undefined }} />
+                      <span className="booth-slot-badge" aria-hidden="true"><RotateCcw size={10} strokeWidth={2.5} /></span></>
+                  : index + 1}
             </button>
           })}
         </div>}
