@@ -5,7 +5,7 @@ import { loadSupabase } from '../lib/supabase'
 import BrandMark from './BrandMark'
 import '../pages/account.css'
 
-const LIVE_SITE_URL = 'https://ubooth.cantay-351061.workers.dev'
+const LIVE_SITE_URL = 'https://poseandcons.cantay-351061.workers.dev'
 
 function authRedirectUrl() {
   const configured = import.meta.env?.VITE_SITE_URL?.trim().replace(/\/+$/, '')
