@@ -1,4 +1,4 @@
-import { Aperture, ArrowRight, Camera, Check, Crop, FlipHorizontal2, RotateCcw, SwitchCamera, Timer, Upload, X } from 'lucide-react'
+import { Aperture, ArrowRight, Camera, Check, Crop, FlipHorizontal2, RotateCcw, SwitchCamera, Timer, Trash2, Upload, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { useSession } from '../context/PhotoBoothContext'
@@ -31,9 +31,12 @@ export default function BoothPage() {
   const [captureError, setCaptureError] = useState('')
   const liveCamera = useBoothCamera()
   const fileInputRef = useRef(null)
+  const replaceInputRef = useRef(null)
+  const replaceSlotRef = useRef(null)
   const [uploading, setUploading] = useState(false)
   const [cropQueue, setCropQueue] = useState([])
-  const complete = Boolean(layout) && shots.length === layout.count
+  const filledCount = shots.filter(Boolean).length
+  const complete = Boolean(layout) && filledCount === layout.count
   const capturing = Boolean(capture)
   const live = liveCamera.status === 'ready'
   const connecting = ['requesting', 'starting'].includes(liveCamera.status)
@@ -254,6 +257,62 @@ export default function BoothPage() {
     }])
   }
 
+  function triggerReplaceShot(index) {
+    replaceSlotRef.current = index
+    replaceInputRef.current?.click()
+  }
+
+  async function handleReplaceFile(event) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    const target = replaceSlotRef.current
+    if (!file || target === null || target === undefined) return
+    setUploading(true)
+    setCaptureError('')
+    try {
+      const src = URL.createObjectURL(file)
+      const image = new Image()
+      image.src = src
+      let dataUrl
+      try {
+        await image.decode()
+        const scale = Math.min(1, 1600 / Math.max(image.naturalWidth, image.naturalHeight))
+        const canvas = document.createElement('canvas')
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale))
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale))
+        const ctx = canvas.getContext('2d')
+        if (!ctx) throw new Error('This browser could not process the uploaded photo.')
+        ctx.drawImage(image, 0, 0, canvas.width, canvas.height)
+        dataUrl = canvas.toDataURL('image/jpeg', 0.92)
+      } finally {
+        URL.revokeObjectURL(src)
+      }
+      setCropQueue([{
+        src: dataUrl,
+        slotIndex: target,
+        step: 1,
+        total: 1,
+        initialCrop: { x: 0, y: 0 },
+        initialZoom: 1,
+      }])
+    } catch {
+      setCaptureError('Choose a photo your browser can open, such as JPG, PNG, or WebP.')
+    } finally {
+      setUploading(false)
+    }
+  }
+
+  function deleteShot(index) {
+    update(previous => {
+      const next = [...previous.shots]
+      next[index] = undefined
+      while (next.length && !next[next.length - 1]) next.pop()
+      return { shots: next }
+    })
+    setSelectedSlot(index)
+    setAnnouncement('Shot ' + (index + 1) + ' deleted.')
+  }
+
   function cycleTimer() {
     const next = delays[(delays.indexOf(camera.delay) + 1) % delays.length]
     setCamera({ delay: next })
@@ -262,7 +321,6 @@ export default function BoothPage() {
   const setCamera = values => update(previous => ({ camera: { ...previous.camera, ...values } }))
   const shotStatus = complete && !capturing ? 'All done' : 'Shot ' + (activeSlot + 1) + ' of ' + layout.count
   const videoLook = capture?.photo ?? { ...camera, intensity: 100 }
-  const filledCount = shots.filter(Boolean).length
 
   return <main className="wrap flow-page booth-page" id="main" onKeyDown={event => {
     if (event.key === 'Escape') {
@@ -292,11 +350,24 @@ export default function BoothPage() {
                       <span className="booth-thumbnail-image"><Photo shot={shot} /></span>
                       <span className="booth-thumbnail-label">{label}</span>
                     </button>
-                    <button type="button" className="button button-outline booth-align-btn"
-                      aria-label={'Align and zoom ' + label.toLowerCase()}
-                      onClick={() => openAlignForShot(index)}>
-                      <Crop size={15} strokeWidth={2} aria-hidden="true" /> Align &amp; zoom
-                    </button>
+                    <div className="booth-shot-actions">
+                      <button type="button" className="button button-outline booth-align-btn"
+                        aria-label={'Align and zoom ' + label.toLowerCase()}
+                        onClick={() => openAlignForShot(index)}>
+                        <Crop size={15} strokeWidth={2} aria-hidden="true" /> Align &amp; zoom
+                      </button>
+                      <button type="button" className="button button-outline booth-replace-btn"
+                        aria-label={'Replace ' + label.toLowerCase()}
+                        disabled={uploading}
+                        onClick={() => triggerReplaceShot(index)}>
+                        <Upload size={14} strokeWidth={2} aria-hidden="true" /> <span>Replace</span>
+                      </button>
+                      <button type="button" className="button button-danger-outline booth-delete-btn"
+                        aria-label={'Delete ' + label.toLowerCase()} title={'Delete ' + label.toLowerCase()}
+                        onClick={() => deleteShot(index)}>
+                        <Trash2 size={15} strokeWidth={1.9} aria-hidden="true" />
+                      </button>
+                    </div>
                   </div>
                 : <button className="booth-thumbnail" type="button" aria-label={'Retake ' + label.toLowerCase()}
                     onClick={() => openCamera(index)}>
@@ -325,6 +396,8 @@ export default function BoothPage() {
       <div className="booth-dock-actions">
         <input ref={fileInputRef} type="file" accept="image/*" multiple hidden
           aria-label="Upload photos" onChange={handleUploadFiles} />
+        <input ref={replaceInputRef} type="file" accept="image/*" hidden
+          aria-label="Replace shot photo" onChange={handleReplaceFile} />
         <button type="button" className="button button-outline" disabled={uploading}
           onClick={() => fileInputRef.current?.click()}>
           <Upload size={17} strokeWidth={1.85} aria-hidden="true" /> {uploading ? 'Uploading…' : 'Upload photo'}
