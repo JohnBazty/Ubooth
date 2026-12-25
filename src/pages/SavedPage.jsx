@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Aperture, ArrowRight, Bookmark, Camera, Download, LogOut, PenLine, Trash2 } from 'lucide-react'
+import { Aperture, ArrowRight, Camera, Download, LogOut, PenLine, Plus, Trash2 } from 'lucide-react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useSession } from '../context/PhotoBoothContext'
@@ -237,38 +237,44 @@ function SessionLibrary({ user }) {
   const busy = Boolean(opening) || Boolean(downloading) || Boolean(deleting) || signingOut
   const initial = (user.email?.[0] ?? 'U').toUpperCase()
   const countLabel = loading && !rows.length
-    ? 'Checking gallery…'
-    : rows.length === 1 ? '1 saved strip' : rows.length + (hasMore ? '+' : '') + ' saved strips'
+    ? null
+    : rows.length === 1 ? '1 strip' : rows.length + (hasMore ? '+' : '') + ' strips'
 
   return <>
-    <header className="library-hero">
-      <div className="library-hero-copy">
-        <h1>Saved strips.</h1>
+    <header className="library-header">
+      <div className="library-header-copy">
+        <div className="library-title-row">
+          <h1>Saved strips.</h1>
+          {countLabel && <span className="library-count-badge">{countLabel}</span>}
+        </div>
         <p>Your private photobooth gallery. Download, edit, or print anytime.</p>
-        <div className="library-hero-bar">
-          <Link className="button button-primary library-new-btn" to="/layouts" onClick={reset}>
-            <Camera size={16} strokeWidth={2} aria-hidden="true" />
-            New strip
-          </Link>
-          <span className="library-count-pill">
-            <Bookmark size={14} strokeWidth={2} aria-hidden="true" />
-            <span>{countLabel}</span>
-          </span>
-        </div>
       </div>
-      <div className="library-account-card">
-        <div className="library-account-identity">
-          <span className="library-avatar" aria-hidden="true">{initial}</span>
-          <span className="library-email">{user.email}</span>
-        </div>
-        <button type="button" className="button library-signout" disabled={busy} onClick={signOut}>
-          <LogOut size={15} strokeWidth={1.85} aria-hidden="true" /> {signingOut ? 'Signing out…' : 'Sign out'}
+      <div className="library-account-pill">
+        <span className="library-avatar" aria-hidden="true">{initial}</span>
+        <span className="library-email">{user.email}</span>
+        <button type="button" className="library-signout-btn" disabled={busy} onClick={signOut}
+          aria-label="Sign out">
+          <LogOut size={15} strokeWidth={2} aria-hidden="true" />
+          <span>{signingOut ? 'Signing out…' : 'Sign out'}</span>
         </button>
       </div>
     </header>
 
     <p className="auth-error-banner library-alert" role="alert" hidden={!error}>{error}</p>
     <p className="account-status library-alert" role="status" hidden={!status}>{status}</p>
+
+    {loading && !rows.length && <ul className="gallery-grid" aria-label="Loading saved strips" aria-busy="true">
+      {Array.from({ length: 4 }, (_, index) => <li key={index} className="gallery-card gallery-skeleton" aria-hidden="true">
+        <div className="gallery-stage">
+          <div className="gallery-skeleton-strip" />
+        </div>
+        <div className="gallery-card-body">
+          <div className="gallery-skeleton-line is-title" />
+          <div className="gallery-skeleton-line is-meta" />
+          <div className="gallery-skeleton-btn" />
+        </div>
+      </li>)}
+    </ul>}
 
     {!rows.length && !loading && !error && <section className="library-empty-stage" aria-labelledby="empty-library-title">
       <div className="library-empty-art" aria-hidden="true">
@@ -302,11 +308,18 @@ function SessionLibrary({ user }) {
         onDelete={setConfirmRow} />)}
     </ul>}
 
-    <p className="muted" role="status" hidden={!loading}>Loading saved strips…</p>
+    {loading && rows.length > 0 && <p className="muted" role="status">Loading more strips…</p>}
     {!loading && (hasMore || (!rows.length && error)) &&
       <button type="button" className="button button-outline library-load-more" onClick={() => loadPage(rows.length)}>
         {error ? 'Retry loading' : 'Load more strips'}
       </button>}
+
+    <Link className="button button-primary library-fab" to="/layouts" onClick={reset}
+      aria-label="Start a new photo strip">
+      <Camera size={18} strokeWidth={2.1} aria-hidden="true" />
+      <span>New strip</span>
+      <Plus size={15} strokeWidth={2.4} aria-hidden="true" />
+    </Link>
 
     <dialog ref={confirmDialog} className="confirm-dialog" aria-labelledby="delete-strip-title"
       onCancel={event => { event.preventDefault(); setConfirmRow(null) }}>
