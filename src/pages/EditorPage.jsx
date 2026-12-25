@@ -1,11 +1,12 @@
-import { ArrowRight, Eye, Frame, SlidersHorizontal, Smile, SwatchBook, Type, WandSparkles } from 'lucide-react'
+import { ArrowRight, Eye, Frame, SlidersHorizontal, Smile, SwatchBook, Type, WandSparkles, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { useSession } from '../context/PhotoBoothContext'
 import { layoutById } from '../data/layouts'
-import PhotoStrip, { Photo } from '../components/PhotoStrip'
+import PhotoStrip from '../components/PhotoStrip'
 import EditorTools, { tabs } from '../components/EditorTools'
 import FlowHeader from '../components/FlowHeader'
+import './editor.css'
 
 const tabIcons = { Frames: Frame, Filters: WandSparkles, Colors: SwatchBook, Stickers: Smile, Text: Type, Adjustments: SlidersHorizontal }
 
@@ -15,8 +16,9 @@ export default function EditorPage() {
   const [tab, setTab] = useState('Frames')
   const [shotIndex, setShotIndex] = useState(null)
   const [selectedId, setSelectedId] = useState(null)
+  const [previewVisible, setPreviewVisible] = useState(true)
   const drag = useRef(null)
-  const preview = useRef(null)
+  const fullPreview = useRef(null)
   const tabButtons = useRef({})
 
   if (!layout) return <Navigate to="/layouts" replace />
@@ -50,6 +52,8 @@ export default function EditorPage() {
     const next = {
       ArrowRight: (index + 1) % tabs.length,
       ArrowLeft: (index + last) % tabs.length,
+      ArrowDown: (index + 3) % tabs.length,
+      ArrowUp: (index + 3) % tabs.length,
       Home: 0,
       End: last,
     }[event.key]
@@ -59,30 +63,25 @@ export default function EditorPage() {
     tabButtons.current[tabs[next]].focus()
   }
 
-  function showPreview() {
-    preview.current.focus({ preventScroll: true })
-    preview.current.scrollIntoView({ block: 'start' })
-  }
-
   const back = session.mode === 'upload' ? '/layouts' : '/booth'
   return <main className="wrap flow-page editor-page" id="main">
     <FlowHeader step="Edit" upload={session.mode === 'upload'} back={back}
       backLabel={session.mode === 'upload' ? 'Layouts' : 'Booth'} title="Make it yours."
       description={layout.name + ' · ' + layout.count + (layout.count === 1 ? ' photo' : ' photos')} />
     <div className="editor-grid">
-      <div className="editor-preview">
-        <section ref={preview} tabIndex={-1} className="preview-stage" aria-label="Live strip preview"
-          onPointerMove={moveSticker} onLostPointerCapture={() => { drag.current = null }}>
-          <PhotoStrip {...session} layout={layout} onStickerDown={startDrag} selectedSticker={tab === 'Stickers' ? selectedId : null} />
-        </section>
-        <div className="editor-shot-list" role="group" aria-label="Edit a photo">
-          {session.shots.map((shot, index) => <button className="shot-row" key={index} aria-pressed={shotIndex === index}
-            onClick={() => { setShotIndex(index); setTab('Filters'); tabButtons.current.Filters.focus() }}>
-            <Photo shot={shot} adjustments={session.adjustments} />
-            <span>Shot {index + 1}</span>
-          </button>)}
+      <section className="editor-preview" aria-labelledby="editor-preview-title">
+        <div className="editor-preview-bar">
+          <h2 id="editor-preview-title">Live preview</h2>
+          <button className="button button-outline" type="button" aria-controls="editor-live-strip" aria-expanded={previewVisible}
+            onClick={() => setPreviewVisible(visible => !visible)}>{previewVisible ? 'Hide preview' : 'Show preview'}</button>
         </div>
-      </div>
+        <div id="editor-live-strip" hidden={!previewVisible}>
+          <div className="preview-stage editor-stage"
+            onPointerMove={moveSticker} onLostPointerCapture={() => { drag.current = null }}>
+            <PhotoStrip {...session} layout={layout} onStickerDown={startDrag} selectedSticker={tab === 'Stickers' ? selectedId : null} />
+          </div>
+        </div>
+      </section>
       <section className="panel editor-tools" aria-label="Customize strip">
         <div className="editor-tabs" role="tablist" aria-label="Editor tools">
           {tabs.map((item, index) => {
@@ -101,8 +100,15 @@ export default function EditorPage() {
       </section>
     </div>
     <div className="flow-actions sticky-actions editor-finish">
-      <button className="button button-outline preview-jump" onClick={showPreview}><Eye size={17} /> View strip</button>
+      <button className="button button-outline" type="button" onClick={() => fullPreview.current.showModal()}><Eye size={17} /> View full strip</button>
       <Link className="button button-primary" to="/result">Finish editing <ArrowRight size={18} /></Link>
     </div>
+    <dialog className="editor-full-preview" ref={fullPreview} aria-labelledby="editor-full-preview-title">
+      <div className="editor-preview-bar">
+        <h2 id="editor-full-preview-title">Full strip preview</h2>
+        <form method="dialog"><button type="submit" className="button button-outline" autoFocus><X size={16} aria-hidden="true" /> Close</button></form>
+      </div>
+      <div className="preview-stage editor-expanded-stage"><PhotoStrip {...session} layout={layout} /></div>
+    </dialog>
   </main>
 }

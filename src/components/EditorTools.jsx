@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check } from 'lucide-react'
+import { Check, Images, RotateCcw } from 'lucide-react'
 import { adjustments, defaultAdjustments, filters } from '../data/filters'
 import { categories, frameById, frames } from '../data/frames'
 import { fonts, palette, stickers } from '../data/stickers'
@@ -9,9 +9,10 @@ import PhotoStrip, { Photo } from './PhotoStrip'
 export const tabs = ['Frames', 'Filters', 'Colors', 'Stickers', 'Text', 'Adjustments']
 const miniature = { ...layoutById('duo'), id: 'miniature' }
 
-export function Slider({ label, value, min, max, change, unit = '' }) {
+function Slider({ label, value, min, max, change, unit = '' }) {
   return <label className="slider"><span>{label}<span aria-hidden="true">{value}{unit}</span></span>
-    <input type="range" min={min} max={max} value={value} onChange={event => change(Number(event.target.value))} />
+    <input type="range" min={min} max={max} value={value} aria-valuetext={value + unit}
+      onChange={event => change(Number(event.target.value))} />
   </label>
 }
 
@@ -39,8 +40,13 @@ export default function EditorTools({ tab, session, update, shotIndex, setShotIn
   }
 
   if (tab === 'Frames') return <>
-    <div className="chips" role="group" aria-label="Frame categories">
-      {categories.map(item => <button key={item} aria-pressed={category === item} onClick={() => setCategory(item)}>{item}</button>)}
+    <div className="editor-tool-header">
+      <label className="field">Frame category
+        <select value={category} onChange={event => setCategory(event.target.value)}>
+          {categories.map(item => <option key={item} value={item}>{item === 'All' ? 'All frames' : item}</option>)}
+        </select>
+      </label>
+      <p className="editor-current">Current frame <strong>{frame.name}</strong></p>
     </div>
     <div className="tool-grid">
       {frames.filter(item => category === 'All' || item.category === category).map(item => {
@@ -51,35 +57,55 @@ export default function EditorTools({ tab, session, update, shotIndex, setShotIn
           <span className="frame-thumb" aria-hidden="true"><PhotoStrip layout={miniature} shots={samples} frameId={item.id} />
             {session.frameId === item.id && <span className="tile-check"><Check size={13} /></span>}
           </span>
-          {item.name}
+          <span>{item.name}{!compatible && <small className="tool-tile-note">Vertical strips only</small>}</span>
         </button>
       })}
     </div>
   </>
 
   if (tab === 'Filters') return <>
-    <label className="field">Apply to <select value={shotIndex ?? 'all'}
-      onChange={event => setShotIndex(event.target.value === 'all' ? null : Number(event.target.value))}>
-      <option value="all">All photos</option>
-      {session.shots.map((_, index) => <option key={index} value={index}>Shot {index + 1}</option>)}
-    </select></label>
+    <fieldset className="editor-filter-scope">
+      <legend>Apply filter to</legend>
+      <div className="editor-photo-options">
+        <button type="button" aria-pressed={shotIndex === null} onClick={() => setShotIndex(null)}>
+          <Images size={20} aria-hidden="true" /> All photos
+        </button>
+        {session.shots.map((shot, index) => <button type="button" key={index}
+          aria-pressed={shotIndex === index} onClick={() => setShotIndex(index)}>
+          <Photo shot={shot} adjustments={session.adjustments} /> Shot {index + 1}
+        </button>)}
+      </div>
+    </fieldset>
     {filterIsMixed && <p className="muted tool-note">These shots use different filters. Choose a preset to match them.</p>}
     <Slider label="Intensity" min={0} max={100} value={activeShot.intensity} unit="%" change={intensity => setShot({ intensity })} />
+    <button className="button button-outline editor-reset" onClick={() => setShot({ filter: 'original', intensity: 100 })}>
+      <RotateCcw size={15} aria-hidden="true" /> Reset filter
+    </button>
     <div className="tool-grid filter-grid">
-      {filters.map(filter => <button key={filter.id} className="tool-tile" aria-pressed={!filterIsMixed && activeShot.filter === filter.id}
-        onClick={() => setShot({ filter: filter.id })}>
-        <Photo shot={{ ...samples[0], filter: filter.id }} />{filter.name}
-      </button>)}
+      {filters.map(filter => {
+        const selected = !filterIsMixed && activeShot.filter === filter.id
+        return <button key={filter.id} className="tool-tile" aria-pressed={selected} onClick={() => setShot({ filter: filter.id })}>
+          <span className="filter-thumb">
+            <Photo shot={{ ...samples[0], filter: filter.id }} />
+            {selected && <span className="tile-check"><Check size={13} aria-hidden="true" /></span>}
+          </span>
+          {filter.name}
+        </button>
+      })}
     </div>
-    <button className="button button-outline" onClick={() => setShot({ filter: 'original', intensity: 100 })}>Reset filter</button>
   </>
 
   if (tab === 'Colors') return <>
     <label className="field color-label">Frame background<input type="color" value={session.colors.background || frame.background}
       onChange={event => setColor('background', event.target.value)} /></label>
     <div className="swatches" role="group" aria-label="Frame presets">
-      {palette.map(color => <button key={color} aria-label={'Frame color ' + color} aria-pressed={(session.colors.background || frame.background) === color}
-        style={{ background: color }} onClick={() => setColor('background', color)} />)}
+      {palette.map(([name, color]) => {
+        const selected = (session.colors.background || frame.background) === color
+        return <button key={color} aria-label={name + ' frame color'} title={name} aria-pressed={selected}
+          style={{ background: color }} onClick={() => setColor('background', color)}>
+          {selected && <span className="tile-check"><Check size={13} aria-hidden="true" /></span>}
+        </button>
+      })}
     </div>
     <label className="field color-label">Photo border<input type="color" value={session.colors.border}
       onChange={event => update(previous => ({
@@ -90,6 +116,7 @@ export default function EditorTools({ tab, session, update, shotIndex, setShotIn
   </>
 
   if (tab === 'Stickers') return <>
+    <p className="editor-current">Tap a sticker to add it, then drag it or adjust its position below.</p>
     <div className="sticker-picker" role="group" aria-label="Add sticker">
       {stickers.map(([symbol, name]) => <button key={name} aria-label={'Add ' + name} title={name} onClick={() => addSticker(symbol, name)}>{symbol}</button>)}
     </div>
