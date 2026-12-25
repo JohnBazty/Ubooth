@@ -55,6 +55,59 @@
 .editor-fields .slider input { min-height: 44px; }
 .editor-fields .slider span span { font-variant-numeric: tabular-nums; color: var(--teal); }
 .editor-fields .swatches button { position: relative; }
+.sticker-color-section { display: grid; gap: 8px; }
+.sticker-color-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: .84rem;
+  font-weight: 750;
+  color: var(--ink);
+}
+.sticker-custom-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .78rem;
+  font-weight: 700;
+  color: var(--teal);
+  cursor: pointer;
+}
+.sticker-custom-color input[type="color"] {
+  width: 34px;
+  height: 34px;
+  padding: 2px;
+  border-radius: 8px;
+}
+.sticker-color-swatches button { min-width: 40px; min-height: 40px; border-radius: 999px; }
+.sticker-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sticker-cat-pill {
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid var(--control-line);
+  border-radius: 999px;
+  background: var(--surface-card);
+  color: var(--muted);
+  font-size: .78rem;
+  font-weight: 750;
+}
+.sticker-cat-pill[aria-pressed="true"] {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: var(--ink-on-teal);
+}
+.sticker-picker .sticker-pick-btn {
+  background: #f4f8f6;
+}
+.sticker-picker[data-light-ink="true"] .sticker-pick-btn {
+  background: #182a35;
+  border-color: #3e6070;
+}
 .editor-page .editor-finish {
   position: sticky; z-index: 3; bottom: 0; margin-block-start: 12px;
   background: var(--paper); padding-block: 8px max(8px, var(--safe-edge)); border-top: 1px solid var(--line);

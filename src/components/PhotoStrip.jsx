@@ -53,7 +53,13 @@ export default function PhotoStrip({ layout, shots, frameId, colors, text, date,
         aria-hidden={onStickerDown ? undefined : true}
         onPointerDown={onStickerDown ? event => onStickerDown(event, sticker) : undefined}
         onClick={onStickerDown ? event => { if (event.detail === 0) onStickerDown(event, sticker) } : undefined}
-        style={{ left: sticker.x + '%', top: sticker.y + '%', fontSize: sticker.size, rotate: sticker.rotation + 'deg' }}>
+        style={{
+          left: sticker.x + '%',
+          top: sticker.y + '%',
+          fontSize: sticker.size,
+          rotate: sticker.rotation + 'deg',
+          color: sticker.color || undefined,
+        }}>
         {sticker.symbol}
       </Sticker>
     })}

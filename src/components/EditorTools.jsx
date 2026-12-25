@@ -2,12 +2,18 @@ import { useState } from 'react'
 import { Check, Images, RotateCcw } from 'lucide-react'
 import { adjustments, defaultAdjustments, filters } from '../data/filters'
 import { categories, frameById, frames } from '../data/frames'
-import { fonts, palette, stickers } from '../data/stickers'
+import { fonts, palette, stickerCategories, stickerColors, stickers } from '../data/stickers'
 import { layoutById, samples } from '../data/layouts'
 import PhotoStrip, { Photo } from './PhotoStrip'
 
 export const tabs = ['Frames', 'Filters', 'Colors', 'Stickers', 'Text', 'Adjustments']
 const miniature = { ...layoutById('duo'), id: 'miniature' }
+
+function isLightHex(hex) {
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) return false
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16))
+  return (0.299 * r + 0.587 * g + 0.114 * b) > 165
+}
 
 function Slider({ label, value, min, max, change, unit = '' }) {
   return <label className="slider"><span>{label}<span aria-hidden="true">{value}{unit}</span></span>
@@ -18,10 +24,13 @@ function Slider({ label, value, min, max, change, unit = '' }) {
 
 export default function EditorTools({ tab, session, update, shotIndex, setShotIndex, selectedId, setSelectedId }) {
   const [category, setCategory] = useState('All')
+  const [stickerCategory, setStickerCategory] = useState('All')
+  const [stickerColor, setStickerColor] = useState('#ffc801')
   const activeShot = session.shots[shotIndex ?? 0]
   const filterIsMixed = shotIndex === null && session.shots.some(shot => shot.filter !== activeShot.filter)
   const frame = frameById(session.frameId)
   const activeSticker = session.stickers.find(sticker => sticker.id === selectedId)
+  const currentStickerColor = activeSticker?.color || stickerColor
   const setText = values => update(previous => ({ text: { ...previous.text, ...values } }))
   const setColor = (key, value) => update(previous => ({ colors: { ...previous.colors, [key]: value } }))
   const setShot = values => update(previous => ({
@@ -31,11 +40,16 @@ export default function EditorTools({ tab, session, update, shotIndex, setShotIn
     stickers: previous.stickers.map(sticker => sticker.id === selectedId ? { ...sticker, ...values } : sticker),
   }))
 
+  function chooseStickerColor(color) {
+    setStickerColor(color)
+    if (activeSticker) setSticker({ color })
+  }
+
   function addSticker(symbol, name) {
     const id = crypto.randomUUID()
     setSelectedId(id)
     update(previous => ({
-      stickers: [...previous.stickers, { id, symbol, name, x: 72, y: 86, size: 30, rotation: -10 }],
+      stickers: [...previous.stickers, { id, symbol, name, color: currentStickerColor, x: 72, y: 86, size: 30, rotation: -10 }],
     }))
   }
 
@@ -115,27 +129,69 @@ export default function EditorTools({ tab, session, update, shotIndex, setShotIn
     <button type="button" className="button button-outline" onClick={() => setColor('background', '')}>Use frame background</button>
   </>
 
-  if (tab === 'Stickers') return <>
-    <p className="editor-current">Tap a sticker to add it, then drag it or adjust its position below.</p>
-    <div className="sticker-picker" role="group" aria-label="Add sticker">
-      {stickers.map(([symbol, name]) => <button type="button" key={name} aria-label={'Add ' + name} title={name} onClick={() => addSticker(symbol, name)}>{symbol}</button>)}
-    </div>
-    {session.stickers.length > 0 && <label className="field">Sticker
-      <select value={activeSticker?.id ?? ''} onChange={event => setSelectedId(event.target.value)}>
-        <option value="">Select a sticker</option>
-        {session.stickers.map((sticker, index) => <option value={sticker.id} key={sticker.id}>{index + 1}. {sticker.name}</option>)}
-      </select></label>}
-    {activeSticker && <>
-      <Slider label="Size" min={14} max={65} value={activeSticker.size} change={size => setSticker({ size })} unit="px" />
-      <Slider label="Rotation" min={-180} max={180} value={activeSticker.rotation} change={rotation => setSticker({ rotation })} unit="°" />
-      <Slider label="Horizontal position" min={4} max={96} value={activeSticker.x} change={x => setSticker({ x })} unit="%" />
-      <Slider label="Vertical position" min={4} max={96} value={activeSticker.y} change={y => setSticker({ y })} unit="%" />
-      <button type="button" className="button button-outline" onClick={() => {
-        update(previous => ({ stickers: previous.stickers.filter(sticker => sticker.id !== selectedId) }))
-        setSelectedId(null)
-      }}>Remove sticker</button>
-    </>}
-  </>
+  if (tab === 'Stickers') {
+    const visibleStickers = stickers.filter(item => stickerCategory === 'All' || item.category === stickerCategory)
+    return <>
+      <p className="editor-current">Pick a color, tap a sticker to place it, then drag or resize it.</p>
+
+      <div className="sticker-color-section">
+        <div className="sticker-color-head">
+          <span>{activeSticker ? 'Selected sticker color' : 'Sticker color'}</span>
+          <label className="sticker-custom-color">
+            <span>Custom</span>
+            <input type="color" value={currentStickerColor} aria-label="Custom sticker color"
+              onChange={event => chooseStickerColor(event.target.value)} />
+          </label>
+        </div>
+        <div className="swatches sticker-color-swatches" role="group" aria-label="Sticker color presets">
+          {stickerColors.map(([name, color]) => {
+            const selected = currentStickerColor.toLowerCase() === color.toLowerCase()
+            return <button type="button" key={color} aria-label={name + ' sticker color'} title={name}
+              aria-pressed={selected} style={{ background: color }}
+              onClick={() => chooseStickerColor(color)}>
+              {selected && <span className="tile-check"><Check size={12} aria-hidden="true" /></span>}
+            </button>
+          })}
+        </div>
+      </div>
+
+      <div className="sticker-categories" role="group" aria-label="Sticker category">
+        {stickerCategories.map(item => <button type="button" key={item}
+          className="sticker-cat-pill"
+          aria-pressed={stickerCategory === item}
+          onClick={() => setStickerCategory(item)}>
+          {item}
+        </button>)}
+      </div>
+
+      <div className="sticker-picker" role="group" aria-label="Add sticker"
+        data-light-ink={isLightHex(currentStickerColor) || undefined}>
+        {visibleStickers.map(item => <button type="button" key={item.name}
+          className="sticker-pick-btn"
+          aria-label={'Add ' + item.name} title={item.name}
+          style={{ color: currentStickerColor }}
+          onClick={() => addSticker(item.symbol, item.name)}>
+          {item.symbol}
+        </button>)}
+      </div>
+
+      {session.stickers.length > 0 && <label className="field">Placed sticker
+        <select value={activeSticker?.id ?? ''} onChange={event => setSelectedId(event.target.value)}>
+          <option value="">Select a sticker</option>
+          {session.stickers.map((sticker, index) => <option value={sticker.id} key={sticker.id}>{index + 1}. {sticker.name}</option>)}
+        </select></label>}
+      {activeSticker && <>
+        <Slider label="Size" min={14} max={65} value={activeSticker.size} change={size => setSticker({ size })} unit="px" />
+        <Slider label="Rotation" min={-180} max={180} value={activeSticker.rotation} change={rotation => setSticker({ rotation })} unit="°" />
+        <Slider label="Horizontal position" min={4} max={96} value={activeSticker.x} change={x => setSticker({ x })} unit="%" />
+        <Slider label="Vertical position" min={4} max={96} value={activeSticker.y} change={y => setSticker({ y })} unit="%" />
+        <button type="button" className="button button-outline" onClick={() => {
+          update(previous => ({ stickers: previous.stickers.filter(sticker => sticker.id !== selectedId) }))
+          setSelectedId(null)
+        }}>Remove sticker</button>
+      </>}
+    </>
+  }
 
   if (tab === 'Text') return <>
     <label className="field">Strip title<input value={session.text.title} maxLength={40} onChange={event => setText({ title: event.target.value })} /></label>
