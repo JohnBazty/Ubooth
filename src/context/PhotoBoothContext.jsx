@@ -56,14 +56,14 @@ export function PhotoBoothProvider({ children }) {
     return ''
   }
 
-  function chooseLayout(id) {
+  function chooseLayout(id, preferredFrameId) {
     const layout = layoutById(id)
     update(previous => {
-      const frame = frameById(previous.frameId)
+      const frame = frameById(preferredFrameId ?? previous.frameId)
       return {
         layoutId: id,
         shots: previous.mode === 'upload' ? previous.uploads.slice(0, layout.count) : previous.shots.slice(0, layout.count),
-        frameId: frame.layouts && !frame.layouts.includes(id) ? 'classic-white' : previous.frameId,
+        frameId: frame.layouts && !frame.layouts.includes(id) ? 'classic-white' : frame.id,
       }
     })
   }

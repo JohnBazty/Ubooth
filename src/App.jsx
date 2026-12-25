@@ -1,5 +1,5 @@
 import { Camera, Sparkles } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { PhotoBoothProvider } from './context/PhotoBoothContext'
 import HomePage from './pages/HomePage'
@@ -10,7 +10,10 @@ import ResultPage from './pages/ResultPage'
 
 function PageScroll() {
   const { pathname, hash } = useLocation()
+  const previousPath = useRef(null)
   useEffect(() => {
+    const changedPage = previousPath.current !== null && pathname !== previousPath.current
+    previousPath.current = pathname
     const heading = document.querySelector('main h1')
     document.title = heading && pathname !== '/' ? heading.textContent + ' | Little Moments' : 'Little Moments | Online Photobooth'
     if (hash) {
@@ -23,7 +26,7 @@ function PageScroll() {
       }
     } else {
       window.scrollTo({ top: 0, behavior: 'instant' })
-      if (heading) {
+      if (heading && changedPage) {
         heading.tabIndex = -1
         heading.focus({ preventScroll: true })
       }

@@ -1,18 +1,24 @@
 import { ArrowRight, Check } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useSession } from '../context/PhotoBoothContext'
 import { layouts, layoutById } from '../data/layouts'
+import { frames } from '../data/frames'
 import UploadButton from '../components/UploadButton'
 import FlowHeader from '../components/FlowHeader'
 
 export default function LayoutPage() {
   const { session, chooseLayout } = useSession()
   const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const featuredFrame = frames.find(frame => frame.id === params.get('frame'))
   const selected = layoutById(session.layoutId)
   const upload = session.mode === 'upload'
+  const fitsFrame = layout => !featuredFrame?.layouts || featuredFrame.layouts.includes(layout.id)
+  const description = featuredFrame
+    ? 'Starting with ' + featuredFrame.name + '. Pick a photo layout below.'
+    : upload ? 'Choose how to arrange the photos you uploaded.' : 'A classic strip, a little collage, or a single favorite.'
   return <main className="wrap flow-page" id="main">
-    <FlowHeader step="Layout" upload={upload} back="/" backLabel="Home" title="Pick a layout."
-      description={upload ? 'Choose how to arrange the photos you uploaded.' : 'A classic strip, a little collage, or a single favorite.'} />
+    <FlowHeader step="Layout" upload={upload} back="/" backLabel="Home" title="Pick a layout." description={description} />
     {upload && <div className="upload-summary">
       <div className="upload-thumbs">{session.uploads.map((photo, index) => <img key={photo.src} src={photo.src} alt={'Upload ' + (index + 1)} />)}</div>
       <span>{session.uploads.length} {session.uploads.length === 1 ? 'photo' : 'photos'} uploaded</span>
@@ -23,7 +29,7 @@ export default function LayoutPage() {
         const disabled = upload && layout.count > session.uploads.length
         const active = selected?.id === layout.id
         return <button className="layout-card" key={layout.id} type="button" disabled={disabled}
-          aria-pressed={active} onClick={() => chooseLayout(layout.id)}>
+          aria-pressed={active} onClick={() => chooseLayout(layout.id, featuredFrame?.id)}>
           <span className="layout-art">
             <span className={'layout-mini mini-' + layout.id} style={{ '--columns': layout.columns, '--shot-ratio': layout.ratio }}>
               {Array.from({ length: layout.count }, (_, i) => <span key={i} />)}
@@ -36,8 +42,9 @@ export default function LayoutPage() {
     </div>
     <div className="flow-actions sticky-actions">
       <p className="selection-summary" role="status">{selected
-        ? selected.name + (upload && selected.count < session.uploads.length ? ' · Uses the first ' + selected.count + (selected.count === 1 ? ' photo' : ' photos') : '')
-        : 'Select a layout to continue'}</p>
+        ? selected.name + (upload && selected.count < session.uploads.length ? ' · Uses the first ' + selected.count + (selected.count === 1 ? ' photo' : ' photos') : '') +
+          (!fitsFrame(selected) ? ' · Starts with Classic White' : '')
+        : featuredFrame?.layouts ? featuredFrame.name + ' fits the vertical strip layouts' : 'Select a layout to continue'}</p>
       <button className="button button-primary" disabled={!selected} onClick={() => navigate(upload ? '/editor' : '/booth')}>Continue <ArrowRight size={18} /></button>
     </div>
   </main>
