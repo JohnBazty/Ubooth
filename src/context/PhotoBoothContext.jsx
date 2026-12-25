@@ -1,0 +1,73 @@
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
+import { defaultAdjustments } from '../data/filters'
+import { layoutById } from '../data/layouts'
+import { frameById } from '../data/frames'
+
+const SessionContext = createContext(null)
+const freshSession = () => ({
+  layoutId: null, mode: 'booth', uploads: [], shots: [], frameId: 'classic-white',
+  colors: { background: '', border: '#172b36' }, stickers: [], adjustments: defaultAdjustments,
+  text: { title: 'little moments.', message: '', date: false, font: 'DM Sans', size: 13, color: '' },
+  date: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }),
+  camera: { delay: 3, mirrored: false, angle: 0, filter: 'original' },
+})
+
+export function PhotoBoothProvider({ children }) {
+  const [session, setSession] = useState(freshSession)
+  const uploadUrls = useRef([])
+  const uploadVersion = useRef(0)
+  function update(values) {
+    setSession(previous => ({ ...previous, ...(typeof values === 'function' ? values(previous) : values) }))
+  }
+  function reset() {
+    uploadVersion.current += 1
+    uploadUrls.current.forEach(url => URL.revokeObjectURL(url))
+    uploadUrls.current = []
+    setSession(freshSession())
+  }
+  useEffect(() => () => {
+    uploadVersion.current += 1
+    uploadUrls.current.forEach(url => URL.revokeObjectURL(url))
+  }, [])
+
+  async function addUploads(files) {
+    if (files.length > 6) return 'Select up to six photos at once.'
+    const version = ++uploadVersion.current
+    const checked = await Promise.all(files.map(async file => {
+      const src = URL.createObjectURL(file)
+      const image = new Image()
+      image.src = src
+      try {
+        await image.decode()
+        return { src, filter: 'original', intensity: 100, mirrored: false }
+      } catch {
+        URL.revokeObjectURL(src)
+        return null
+      }
+    }))
+    const uploads = checked.filter(Boolean)
+    if (version !== uploadVersion.current || uploads.length !== files.length) {
+      uploads.forEach(photo => URL.revokeObjectURL(photo.src))
+      return version === uploadVersion.current ? 'Choose photos your browser can open, such as JPG, PNG or WebP.' : null
+    }
+    uploadUrls.current.push(...uploads.map(photo => photo.src))
+    update({ mode: 'upload', uploads, layoutId: null, shots: [] })
+    return ''
+  }
+
+  function chooseLayout(id) {
+    const layout = layoutById(id)
+    update(previous => {
+      const frame = frameById(previous.frameId)
+      return {
+        layoutId: id,
+        shots: previous.mode === 'upload' ? previous.uploads.slice(0, layout.count) : previous.shots.slice(0, layout.count),
+        frameId: frame.layouts && !frame.layouts.includes(id) ? 'classic-white' : previous.frameId,
+      }
+    })
+  }
+
+  return <SessionContext.Provider value={{ session, update, reset, addUploads, chooseLayout }}>{children}</SessionContext.Provider>
+}
+
+export const useSession = () => useContext(SessionContext)

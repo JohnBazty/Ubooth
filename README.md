@@ -1,5 +1,17 @@
 # Ubooth
 
+Little Moments is a browser photobooth for making personalized photo strips.
+
+## Frontend
+
+```sh
+npm ci
+npm run dev
+npm run build
+```
+
+See the [roadmap](docs/project-roadmap.md) and [frontend architecture](docs/frontend-architecture.md) for the Phase 1 scope and implementation details.
+
 ## Database
 
 Ubooth uses hosted Postgres in the [Ubooth Supabase project](https://supabase.com/dashboard/project/qoqzhwgtxkmfyngjhrxd). The live database is the source of truth for the schema.
