@@ -79,7 +79,14 @@ export async function savePhotoSession(userId, draftId, session) {
       uploaded.push(path)
       const { error } = await storage.upload(path, blob, { contentType: blob.type })
       if (error) throw error
-      photos.push({ path, filter: shot.filter, intensity: shot.intensity, mirrored: shot.mirrored })
+      photos.push({
+        path,
+        filter: shot.filter,
+        intensity: shot.intensity,
+        mirrored: shot.mirrored,
+        posX: shot.posX ?? 50,
+        posY: shot.posY ?? 46,
+      })
     }
   } catch (error) {
     if (uploaded.length) await storage.remove(uploaded).catch(() => {})

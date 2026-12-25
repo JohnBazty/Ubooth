@@ -18,6 +18,7 @@ export default function EditorPage() {
   const [selectedId, setSelectedId] = useState(null)
   const [previewVisible, setPreviewVisible] = useState(true)
   const drag = useRef(null)
+  const photoDrag = useRef(null)
   const fullPreview = useRef(null)
   const tabButtons = useRef({})
 
@@ -47,6 +48,44 @@ export default function EditorPage() {
     } : sticker) }))
   }
 
+  function startPhotoDrag(event, index, shot) {
+    setShotIndex(index)
+    if (event.type !== 'pointerdown' || event.button !== 0) return
+    event.currentTarget.setPointerCapture(event.pointerId)
+    const bounds = event.currentTarget.getBoundingClientRect()
+    photoDrag.current = {
+      index,
+      startX: event.clientX,
+      startY: event.clientY,
+      posX: shot.posX ?? 50,
+      posY: shot.posY ?? 46,
+      mirrored: Boolean(shot.mirrored),
+      width: Math.max(1, bounds.width),
+      height: Math.max(1, bounds.height),
+    }
+  }
+
+  function handleStageMove(event) {
+    if (drag.current) {
+      moveSticker(event)
+      return
+    }
+    if (!photoDrag.current) return
+    const { index, startX, startY, posX, posY, mirrored, width, height } = photoDrag.current
+    const clamp = value => Math.min(100, Math.max(0, Math.round(value)))
+    const dirX = mirrored ? 1 : -1
+    const nextX = clamp(posX + ((event.clientX - startX) / width) * 100 * dirX)
+    const nextY = clamp(posY - ((event.clientY - startY) / height) * 100)
+    update(previous => ({
+      shots: previous.shots.map((item, i) => i === index ? { ...item, posX: nextX, posY: nextY } : item),
+    }))
+  }
+
+  function endStageDrag() {
+    drag.current = null
+    photoDrag.current = null
+  }
+
   function navigateTabs(event, index) {
     const last = tabs.length - 1
     const next = {
@@ -71,14 +110,19 @@ export default function EditorPage() {
     <div className="editor-grid">
       <section className="editor-preview" aria-labelledby="editor-preview-title">
         <div className="editor-preview-bar">
-          <h2 id="editor-preview-title">Live preview</h2>
+          <div>
+            <h2 id="editor-preview-title">Live preview</h2>
+            <p className="editor-drag-hint">Drag any photo directly to align it.</p>
+          </div>
           <button className="button button-outline" type="button" aria-controls="editor-live-strip" aria-expanded={previewVisible}
             onClick={() => setPreviewVisible(visible => !visible)}>{previewVisible ? 'Hide preview' : 'Show preview'}</button>
         </div>
         <div id="editor-live-strip" hidden={!previewVisible}>
           <div className="preview-stage editor-stage" tabIndex={0} role="region" aria-label="Live strip preview"
-            onPointerMove={moveSticker} onLostPointerCapture={() => { drag.current = null }}>
-            <PhotoStrip {...session} layout={layout} onStickerDown={startDrag} selectedSticker={tab === 'Stickers' ? selectedId : null} />
+            onPointerMove={handleStageMove} onPointerUp={endStageDrag} onPointerCancel={endStageDrag} onLostPointerCapture={endStageDrag}>
+            <PhotoStrip {...session} layout={layout}
+              onStickerDown={startDrag} selectedSticker={tab === 'Stickers' ? selectedId : null}
+              onPhotoDown={startPhotoDrag} selectedPhoto={tab === 'Adjustments' ? (shotIndex ?? 0) : null} />
           </div>
         </div>
       </section>

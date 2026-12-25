@@ -10,10 +10,14 @@ export function Photo({ shot, adjustments, alt = '', className = '', loading, fe
   return <img className={'photo ' + className} src={shot.src} alt={alt} draggable="false"
     loading={loading} decoding="async" fetchPriority={fetchPriority}
     data-filter={shot.filter} data-intensity={shot.intensity ?? 100}
-    style={{ filter: photoFilter(shot, adjustments), scale: shot.mirrored ? '-1 1' : undefined }} />
+    style={{
+      filter: photoFilter(shot, adjustments),
+      scale: shot.mirrored ? '-1 1' : undefined,
+      objectPosition: (shot.posX ?? 50) + '% ' + (shot.posY ?? 46) + '%',
+    }} />
 }
 
-export default function PhotoStrip({ layout, shots, frameId, colors, text, date, stickers = [], adjustments, onStickerDown, selectedSticker, imageLoading, priorityFirst }) {
+export default function PhotoStrip({ layout, shots, frameId, colors, text, date, stickers = [], adjustments, onStickerDown, selectedSticker, onPhotoDown, selectedPhoto, imageLoading, priorityFirst }) {
   const frame = frameById(frameId)
   const style = {
     '--frame': colors?.background || frame.background,
@@ -33,7 +37,9 @@ export default function PhotoStrip({ layout, shots, frameId, colors, text, date,
     <div className="strip-photos">
       {shots.slice(0, layout.count).map((shot, index) => {
         const disposable = shot.filter === 'disposable-camera'
-        return <div className="strip-window" key={index} data-film={disposable ? 'disposable' : undefined}
+        return <div className={'strip-window' + (onPhotoDown ? ' is-movable' : '') + (onPhotoDown && selectedPhoto === index ? ' is-selected-photo' : '')}
+          key={index} data-film={disposable ? 'disposable' : undefined}
+          onPointerDown={onPhotoDown ? event => onPhotoDown(event, index, shot) : undefined}
           style={disposable ? { '--film-strength': (shot.intensity ?? 100) / 100 } : undefined}>
           <Photo shot={shot} adjustments={adjustments} alt={'Photo ' + (index + 1)}
             loading={imageLoading} fetchPriority={priorityFirst && index === 0 ? 'high' : undefined} />
