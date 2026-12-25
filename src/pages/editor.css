@@ -18,7 +18,7 @@
   background: var(--paper); color: var(--ink); font-size: .83rem; font-weight: 750;
 }
 .editor-tabs .tab svg { flex: none; }
-.editor-tabs .tab[aria-selected="true"] { color: var(--paper); border-color: var(--teal); background: var(--teal); }
+.editor-tabs .tab[aria-selected="true"] { color: var(--ink-on-teal); border-color: var(--teal); background: var(--teal); }
 .editor-fields { display: grid; gap: 11px; margin-block-start: 13px; }
 .editor-tool-header { display: grid; gap: 6px; }
 .editor-tool-header select, .editor-fields select, .editor-fields input:not([type="range"], [type="checkbox"], [type="color"]) { font-size: 1rem; }
@@ -40,7 +40,7 @@
 .filter-thumb img { aspect-ratio: 1.34; }
 .tile-check {
   position: absolute; inset: 4px 4px auto auto; display: grid; place-items: center; width: 20px; height: 20px;
-  border-radius: 50%; background: var(--teal); color: var(--paper); border: 1px solid var(--paper);
+  border-radius: 50%; background: var(--teal); color: var(--ink-on-teal); border: 1px solid var(--paper);
 }
 .editor-filter-scope { min-width: 0; padding: 0; border: 0; }
 .editor-filter-scope legend { margin-block-end: 5px; font-size: .87rem; font-weight: 750; }
@@ -49,7 +49,7 @@
   display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; min-width: 0;
   padding: 4px; border: 1px solid var(--control-line); border-radius: 7px; background: var(--paper); font-size: .78rem; font-weight: 750;
 }
-.editor-photo-options button[aria-pressed="true"] { border-color: var(--teal); background: var(--teal); color: var(--paper); }
+.editor-photo-options button[aria-pressed="true"] { border-color: var(--teal); background: var(--teal); color: var(--ink-on-teal); }
 .editor-photo-options .photo, .editor-photo-options svg { width: 23px; height: 23px; flex: none; border-radius: 4px; }
 .editor-reset { justify-self: start; }
 .editor-fields .slider input { min-height: 44px; }

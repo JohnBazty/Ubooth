@@ -1,6 +1,6 @@
 .landing {
   --landing-gap: clamp(44px, 6vw, 86px);
-  --paper-soft: color-mix(in srgb, white 52%, var(--paper));
+  --paper-soft: var(--surface-card);
 }
 .landing h2 { text-wrap: balance; }
 .landing section[id] { scroll-margin-block-start: 20px; }
@@ -71,14 +71,12 @@
   position: absolute;
   inset: auto auto 11px 15px;
   z-index: 2;
-  color: var(--paper);
+  color: var(--ink-on-dark);
   font-size: .76rem;
   font-weight: 600;
 }
 .how-section {
-  background:
-    radial-gradient(ellipse 60% 100% at 96% 50%, #ffeab87a 0%, transparent 62%),
-    linear-gradient(120deg in oklab, #d0e5de 0%, #e1efea 54%, #eef5f1 100%);
+  background: var(--grad-how);
   border-block: 1px solid color-mix(in oklab, var(--line) 72%, transparent);
 }
 .how-content {
@@ -98,7 +96,7 @@
 }
 .landing-steps li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 9px; }
 .step-icon {
-  color: var(--paper);
+  color: var(--ink-on-dark);
   display: grid;
   place-items: center;
   width: 38px;
@@ -134,25 +132,11 @@
   place-items: center;
   min-height: clamp(135px, 17vw, 240px);
   padding: 15px 8px;
-  background:
-    radial-gradient(circle at 22% 18%, #ffffff85 0%, transparent 50%),
-    linear-gradient(155deg in oklab, #d9ece6 0%, #b7d7cf 100%);
+  background: var(--grad-card-1);
 }
-.feature-card:nth-child(2) .feature-art {
-  background:
-    radial-gradient(circle at 80% 18%, #fff6e090 0%, transparent 52%),
-    linear-gradient(155deg in oklab, #fde3d8 0%, #f7cbd6 100%);
-}
-.feature-card:nth-child(3) .feature-art {
-  background:
-    radial-gradient(circle at 78% 16%, #ffc8012e 0%, transparent 48%),
-    linear-gradient(155deg in oklab, #c5ded9 0%, #96b8bc 100%);
-}
-.feature-card:nth-child(4) .feature-art {
-  background:
-    radial-gradient(circle at 20% 20%, #fff4c290 0%, transparent 52%),
-    linear-gradient(155deg in oklab, #e6eed1 0%, #cde0cb 100%);
-}
+.feature-card:nth-child(2) .feature-art { background: var(--grad-card-2); }
+.feature-card:nth-child(3) .feature-art { background: var(--grad-card-3); }
+.feature-card:nth-child(4) .feature-art { background: var(--grad-card-4); }
 .feature-art .strip { width: min(70%, 120px); rotate: -4deg; }
 .feature-card:nth-child(even) .strip { rotate: 4deg; }
 .feature-art .pattern-film { padding-inline: 12px; }
@@ -179,22 +163,22 @@
   padding: clamp(20px, 4vw, 52px);
   margin-block-end: var(--landing-gap);
   border-radius: 18px;
-  color: var(--paper);
+  color: var(--ink-on-dark);
   background: var(--grad-dark);
   box-shadow: 0 18px 38px -24px #102029b8;
 }
-.film-copy p { max-inline-size: 38ch; margin-block-start: 10px; color: var(--mint); line-height: 1.6; text-wrap: pretty; }
+.film-copy p { max-inline-size: 38ch; margin-block-start: 10px; color: var(--mint-on-dark); line-height: 1.6; text-wrap: pretty; }
 .film-choices { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 20px; }
 .film-choices button {
   min-height: 44px;
   padding: 7px 12px;
   border: 1px solid #a1b8b7;
   border-radius: 8px;
-  color: var(--paper);
+  color: var(--ink-on-dark);
   font-size: .88rem;
   font-weight: 700;
 }
-.film-choices [aria-pressed="true"] { color: var(--ink); border-color: color-mix(in oklab, var(--yellow) 60%, var(--orange)); background: var(--grad-primary); }
+.film-choices [aria-pressed="true"] { color: var(--ink-on-accent); border-color: color-mix(in oklab, var(--yellow) 60%, var(--orange)); background: var(--grad-primary); }
 .film-choices :focus-visible { outline-color: var(--yellow); }
 .film-photo { position: relative; overflow: hidden; border-radius: 10px; aspect-ratio: 1.38; }
 .film-photo .photo { object-position: center 47%; }
@@ -203,8 +187,8 @@
   inset: auto auto 10px 10px;
   padding: 5px 9px;
   border-radius: 5px;
-  background: var(--ink);
-  color: var(--paper);
+  background: #102029e0;
+  color: var(--ink-on-dark);
   font-size: .8rem;
   font-weight: 700;
 }

@@ -1,21 +1,29 @@
 @import "tailwindcss" source("../src");
 
 :root {
+  color-scheme: light;
   font-family: "DM Sans Variable", "DM Sans", sans-serif;
-  color: #172b36;
-  background: #f1f6f4;
+  color: var(--ink);
+  background: var(--paper);
   --paper: #f1f6f4;
   --mint: #d9e8e3;
   --yellow: #ffc801;
   --orange: #ff9932;
   --teal: #114c5a;
   --ink: #172b36;
+  --ink-on-accent: #172b36;
+  --ink-on-teal: #f1f6f4;
+  --ink-on-dark: #f1f6f4;
+  --mint-on-dark: #d9e8e3;
   --line: #c5d5d0;
   --border-button: #819fa0;
   --muted: #49616a;
   --control-line: #718b8c;
   --surface-card: #fbfdfb;
   --surface-panel: #e6efeb;
+  --surface-elevated: #ffffff;
+  --input-bg: #fbfdfb;
+  --input-placeholder: #5b737c;
   --error: #8c2634;
   --error-bg: #f9e6e9;
   --shadow-strip: #172b3626;
@@ -32,6 +40,24 @@
   --grad-stage:
     radial-gradient(circle at 82% 14%, #fff3c470 0%, transparent 48%),
     linear-gradient(155deg in oklab, #e6f2ed 0%, #cde2db 100%);
+  --grad-how:
+    radial-gradient(ellipse 60% 100% at 96% 50%, #ffeab87a 0%, transparent 62%),
+    linear-gradient(120deg in oklab, #d0e5de 0%, #e1efea 54%, #eef5f1 100%);
+  --grad-auth-body:
+    radial-gradient(ellipse 90% 140px at 50% 0%, #ffffff8c 0%, transparent 72%),
+    linear-gradient(180deg in oklab, #f4f9f7 0%, #e6f0ec 100%);
+  --grad-card-1:
+    radial-gradient(circle at 22% 18%, #ffffff85 0%, transparent 50%),
+    linear-gradient(155deg in oklab, #d9ece6 0%, #b7d7cf 100%);
+  --grad-card-2:
+    radial-gradient(circle at 80% 18%, #fff6e090 0%, transparent 52%),
+    linear-gradient(155deg in oklab, #fde3d8 0%, #f7cbd6 100%);
+  --grad-card-3:
+    radial-gradient(circle at 78% 16%, #ffc8012e 0%, transparent 48%),
+    linear-gradient(155deg in oklab, #c5ded9 0%, #96b8bc 100%);
+  --grad-card-4:
+    radial-gradient(circle at 20% 20%, #fff4c290 0%, transparent 52%),
+    linear-gradient(155deg in oklab, #e6eed1 0%, #cde0cb 100%);
   --grad-dark:
     radial-gradient(circle at 88% 10%, #1d6f8266 0%, transparent 46%),
     radial-gradient(circle at 12% 94%, #ff993226 0%, transparent 44%),
@@ -44,8 +70,62 @@
   --safe-edge: env(safe-area-inset-bottom, 0px);
   --serif: "Playfair Display Variable", "Playfair Display", Georgia, serif;
 }
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0e1920;
+  --mint: #1d3440;
+  --teal: #5ec5d8;
+  --ink: #edf4f1;
+  --ink-on-accent: #102029;
+  --ink-on-teal: #0b161c;
+  --ink-on-dark: #f1f6f4;
+  --mint-on-dark: #c9dfd8;
+  --line: #28424f;
+  --border-button: #4a7284;
+  --muted: #9eb6be;
+  --control-line: #3e6070;
+  --surface-card: #182a35;
+  --surface-panel: #13222b;
+  --surface-elevated: #1c313d;
+  --input-bg: #112028;
+  --input-placeholder: #7fa0ad;
+  --error: #ff8a96;
+  --error-bg: #3a1820;
+  --shadow-strip: #00000066;
+  --shadow-mini: #00000059;
+  --dot-grid: #5ec5d824;
+  --grad-page:
+    radial-gradient(ellipse 88% 540px at 8% -4%, #153c4888 0%, transparent 64%),
+    radial-gradient(ellipse 70% 460px at 94% 2%, #ffc8011c 0%, transparent 56%),
+    radial-gradient(ellipse 68% 420px at 52% 100%, #14333d70 0%, transparent 68%),
+    linear-gradient(175deg in oklab, #0c161c 0%, #101e26 52%, #0d1820 100%);
+  --grad-panel: linear-gradient(155deg in oklab, #162833 0%, #12212a 58%, #0f1c24 100%);
+  --grad-stage:
+    radial-gradient(circle at 82% 14%, #ffc8011c 0%, transparent 48%),
+    linear-gradient(155deg in oklab, #152833 0%, #0f1d26 100%);
+  --grad-how:
+    radial-gradient(ellipse 60% 100% at 96% 50%, #ffc80118 0%, transparent 62%),
+    linear-gradient(120deg in oklab, #10212a 0%, #142731 54%, #101f28 100%);
+  --grad-auth-body:
+    radial-gradient(ellipse 90% 140px at 50% 0%, #5ec5d818 0%, transparent 72%),
+    linear-gradient(180deg in oklab, #14242e 0%, #0f1c24 100%);
+  --grad-card-1:
+    radial-gradient(circle at 22% 18%, #5ec5d824 0%, transparent 52%),
+    linear-gradient(155deg in oklab, #152d36 0%, #0f2129 100%);
+  --grad-card-2:
+    radial-gradient(circle at 80% 18%, #ff993226 0%, transparent 52%),
+    linear-gradient(155deg in oklab, #2c1e27 0%, #1d1822 100%);
+  --grad-card-3:
+    radial-gradient(circle at 78% 16%, #ffc80124 0%, transparent 48%),
+    linear-gradient(155deg in oklab, #152b31 0%, #101f26 100%);
+  --grad-card-4:
+    radial-gradient(circle at 20% 20%, #ffc80120 0%, transparent 52%),
+    linear-gradient(155deg in oklab, #1b2c27 0%, #122122 100%);
+  --grad-icon: linear-gradient(145deg in oklab, #1b6d80 0%, #114c5a 100%);
+}
 html { scroll-behavior: smooth; scroll-padding-block-end: calc(76px + var(--safe-edge)); }
-::selection { background: var(--yellow); color: var(--ink); }
+::selection { background: var(--yellow); color: var(--ink-on-accent); }
 body { margin: 0; min-height: 100svh; background: var(--grad-page); background-repeat: no-repeat; }
 #root { min-height: 100vh; display: flex; flex-direction: column; }
 main { flex: 1; }
@@ -57,7 +137,7 @@ h1, h2, h3, p, figure { margin: 0; }
 h1, h2 { font-family: var(--serif); font-weight: 600; letter-spacing: -.035em; }
 h2 { font-size: clamp(2.2rem, 4vw, 3.65rem); line-height: 1.08; }
 .wrap { width: min(1224px, calc(100% - max(48px, env(safe-area-inset-left)) - max(48px, env(safe-area-inset-right)))); margin-inline: auto; }
-.skip-link { position: absolute; z-index: 20; left: 12px; top: 12px; transform: translateY(-150%); padding: 12px; background: var(--yellow); }
+.skip-link { position: absolute; z-index: 20; left: 12px; top: 12px; transform: translateY(-150%); padding: 12px; background: var(--yellow); color: var(--ink-on-accent); }
 .skip-link:focus { transform: none; }
 .site-header {
   border-bottom: 1px solid color-mix(in oklab, var(--line) 80%, transparent);
@@ -72,10 +152,17 @@ nav { display: flex; align-items: center; gap: 28px; font-size: .9rem; font-weig
 .nav-label-small { display: none; }
 nav > a:not(.button) { display: flex; align-items: center; min-height: 44px; }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 45px; padding: 10px 17px; border: 1px solid transparent; border-radius: 10px; font-weight: 750; font-size: .91rem; line-height: 1.3; }
+.theme-toggle {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 10px;
+}
 .button-primary {
   background: var(--grad-primary);
   border-color: color-mix(in oklab, var(--yellow) 58%, var(--orange));
-  color: var(--ink);
+  color: var(--ink-on-accent);
   box-shadow: inset 0 1px 0 #fff7cc99, 0 4px 12px -6px #ff993275;
   transition: box-shadow 150ms ease-out, background 150ms ease-out;
 }
@@ -86,7 +173,7 @@ nav > a:not(.button) { display: flex; align-items: center; min-height: 44px; }
   transition: background-color 150ms ease-out, border-color 150ms ease-out;
 }
 .button-outline[aria-pressed="true"] { background: var(--mint); }
-.button-danger { background: var(--error); border-color: var(--error); color: var(--paper); }
+.button-danger { background: var(--error); border-color: var(--error); color: var(--ink-on-teal); }
 .button-danger-outline { color: var(--error); border-color: var(--error); background: transparent; }
 .actions { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
 .text-link { color: var(--teal); display: inline-flex; align-items: center; gap: 7px; font-size: .91rem; font-weight: 750; min-height: 44px; }
@@ -237,6 +324,10 @@ input[type="color"] { width: 44px; height: 44px; padding: 4px; cursor: pointer; 
   .nav-label-small { display: inline; }
 }
 @media (max-width: 370px) {
+  .brand { font-size: 1.05rem; gap: 5px; }
+  .brand .brand-mark { width: 26px; height: 26px; }
+  .theme-toggle { min-width: 40px; min-height: 40px; }
+  .nav-button { padding-inline: 7px; }
   .nav-button svg { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -249,8 +340,22 @@ input[type="color"] { width: 44px; height: 44px; padding: 4px; cursor: pointer; 
     --grad-primary-hover: var(--yellow);
     --grad-panel: var(--surface-panel);
     --grad-stage: var(--mint);
-    --grad-dark: var(--ink);
-    --grad-studio: var(--teal);
+    --grad-how: var(--surface-panel);
+    --grad-auth-body: var(--paper);
+    --grad-dark: #102029;
+    --grad-studio: #114c5a;
+  }
+  :root[data-theme="dark"] {
+    --paper: #081015;
+    --ink: #ffffff;
+    --muted: #d2e3ea;
+    --teal: #7ee0f2;
+    --line: #5b8294;
+    --grad-page: #081015;
+    --grad-panel: #101c24;
+    --grad-stage: #101c24;
+    --grad-how: #101c24;
+    --grad-auth-body: #101c24;
   }
 }
 

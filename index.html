@@ -4,6 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#F1F6F4">
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('pose-cons-theme');
+          var theme = saved === 'dark' || saved === 'light'
+            ? saved
+            : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.dataset.theme = theme;
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#0E1920' : '#F1F6F4');
+        } catch (e) {}
+      })();
+    </script>
     <meta name="description" content="Take, customize, and print your own photo strips at Pose &amp; Cons online photobooth.">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Pose &amp; Cons | Online Photobooth">

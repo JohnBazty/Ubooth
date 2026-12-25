@@ -44,7 +44,7 @@
 }
 .auth-card-hero {
   padding: 20px 22px 19px;
-  color: var(--paper);
+  color: var(--ink-on-dark);
   background:
     radial-gradient(circle at 86% 14%, #ffc80155 0%, #ff99321e 32%, transparent 56%),
     radial-gradient(circle at 12% 100%, #1f7a8f59 0%, transparent 52%),
@@ -65,7 +65,7 @@
   font-size: 1rem;
   font-weight: 700;
   letter-spacing: -.03em;
-  color: var(--paper);
+  color: var(--ink-on-dark);
 }
 .auth-close-button {
   display: grid;
@@ -75,7 +75,7 @@
   border: 1px solid #f1f6f438;
   border-radius: 10px;
   background: #1020294d;
-  color: var(--paper);
+  color: var(--ink-on-dark);
   transition: background-color 150ms ease-out, border-color 150ms ease-out;
 }
 .auth-close-button:focus-visible { outline-color: var(--yellow); }
@@ -85,11 +85,11 @@
   font-weight: 600;
   line-height: 1.08;
   letter-spacing: -.03em;
-  color: var(--paper);
+  color: var(--ink-on-dark);
 }
 .auth-card-subtitle {
   margin-block-start: 6px;
-  color: var(--mint);
+  color: var(--mint-on-dark);
   font-size: .9rem;
   line-height: 1.48;
   max-inline-size: 38ch;
@@ -97,9 +97,7 @@
 
 .auth-card-body {
   padding: 20px 22px 22px;
-  background:
-    radial-gradient(ellipse 90% 140px at 50% 0%, #ffffff8c 0%, transparent 72%),
-    linear-gradient(180deg in oklab, #f4f9f7 0%, #e6f0ec 100%);
+  background: var(--grad-auth-body);
 }
 .auth-segmented {
   display: grid;
@@ -123,10 +121,10 @@
   transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out, box-shadow 150ms ease-out;
 }
 .auth-segmented button[aria-pressed="true"] {
-  background: linear-gradient(180deg in oklab, #ffffff 0%, var(--paper) 100%);
+  background: var(--surface-elevated);
   color: var(--ink);
   border-color: color-mix(in oklab, var(--teal) 26%, var(--line));
-  box-shadow: 0 3px 8px -4px #172b3636;
+  box-shadow: 0 3px 8px -4px #1020294d;
 }
 
 .auth-form { display: grid; gap: 14px; }
@@ -149,7 +147,7 @@
   padding-inline: 12px 6px;
   border: 1px solid var(--control-line);
   border-radius: 10px;
-  background: #fbfdfb;
+  background: var(--input-bg);
   transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
 }
 .auth-input-wrap:focus-within {
@@ -167,7 +165,7 @@
   font-size: 1rem;
   outline: none;
 }
-.auth-input-wrap input::placeholder { color: #5b737c; }
+.auth-input-wrap input::placeholder { color: var(--input-placeholder); }
 .auth-eye-button {
   flex: none;
   display: grid;
@@ -209,7 +207,7 @@
   padding: 14px;
   border: 1px solid color-mix(in oklab, var(--teal) 28%, var(--line));
   border-radius: 12px;
-  background: linear-gradient(155deg in oklab, #ffffff 0%, var(--mint) 100%);
+  background: var(--grad-panel);
 }
 .auth-notice-icon {
   display: grid;
@@ -218,7 +216,7 @@
   height: 36px;
   border-radius: 10px;
   background: var(--grad-icon);
-  color: var(--paper);
+  color: var(--ink-on-dark);
 }
 .auth-notice-box p { font-size: .9rem; line-height: 1.5; color: var(--ink); }
 .auth-notice-action { margin-block-start: 12px; }

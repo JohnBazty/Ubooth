@@ -1,7 +1,7 @@
-import { Aperture, Bookmark, LogIn } from 'lucide-react'
+import { Aperture, Bookmark, LogIn, Moon, Sun } from 'lucide-react'
 import BrandMark from './components/BrandMark'
 import AuthModal from './components/AuthModal'
-import { Component, lazy, Suspense, useEffect, useLayoutEffect, useRef } from 'react'
+import { Component, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { PhotoBoothProvider, useSession } from './context/PhotoBoothContext'
 import { AuthProvider, useAuth } from './context/AuthContext'
@@ -27,6 +27,29 @@ class RouteErrorBoundary extends Component {
       <a className="button button-primary" href={window.location.href}>Reload page</a>
     </main>
   }
+}
+
+function ThemeToggle() {
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')
+
+  function toggle() {
+    const next = theme === 'dark' ? 'light' : 'dark'
+    setTheme(next)
+    document.documentElement.dataset.theme = next
+    const meta = document.querySelector('meta[name="theme-color"]')
+    if (meta) meta.setAttribute('content', next === 'dark' ? '#0E1920' : '#F1F6F4')
+    try { localStorage.setItem('pose-cons-theme', next) } catch {}
+  }
+
+  return <button type="button" className="button button-outline theme-toggle"
+    aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+    title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+    aria-pressed={theme === 'dark'}
+    onClick={toggle}>
+    {theme === 'dark'
+      ? <Sun size={17} strokeWidth={1.9} aria-hidden="true" />
+      : <Moon size={17} strokeWidth={1.9} aria-hidden="true" />}
+  </button>
 }
 
 function BoothNavLink() {
@@ -113,6 +136,7 @@ export default function App() {
         <nav aria-label="Main navigation">
           <Link className="desktop-nav" to="/#frames">Frames</Link>
           <Link className="desktop-nav" to="/#how-it-works">How it works</Link>
+          <ThemeToggle />
           <BoothNavLink />
           <AccountNavigation />
         </nav>

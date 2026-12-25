@@ -66,9 +66,9 @@
   gap: 12px;
   padding: 24px;
   text-align: center;
-  color: var(--paper);
+  color: var(--ink-on-dark);
 }
-.booth-modal-placeholder p { max-inline-size: 36ch; color: var(--mint); font-size: .95rem; line-height: 1.5; }
+.booth-modal-placeholder p { max-inline-size: 36ch; color: var(--mint-on-dark); font-size: .95rem; line-height: 1.5; }
 
 /* Crop guide showing exact finished strip aspect ratio. */
 .booth-frame-guide {
@@ -123,7 +123,7 @@
   background: #102029ba;
   backdrop-filter: blur(10px);
   border: 1px solid #f1f6f42b;
-  color: var(--paper);
+  color: var(--ink-on-dark);
   border-radius: 999px;
   font-size: .78rem;
   font-weight: 700;
@@ -135,9 +135,9 @@
   color: #f4fdf7;
 }
 .booth-meta-btn[aria-pressed="true"] {
-  background: var(--teal);
+  background: #114c5a;
   border-color: var(--yellow);
-  color: var(--paper);
+  color: var(--ink-on-dark);
 }
 .booth-meta-btn:focus-visible, .booth-expand-btn:focus-visible { outline-color: var(--yellow); }
 .booth-live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--yellow); }
@@ -150,7 +150,7 @@
   border-radius: 50%;
   background: #102029ba;
   backdrop-filter: blur(10px);
-  color: var(--paper);
+  color: var(--ink-on-dark);
 }
 
 /* Clickable mini filmstrip inside camera modal for instant 1-tap retakes. */
@@ -203,7 +203,7 @@
   padding: 3px 12px 3px 4px;
   border-color: var(--yellow);
   background: #102029d9;
-  color: var(--paper);
+  color: var(--ink-on-dark);
 }
 .booth-strip-slot.is-single-retake img {
   width: 34px;
@@ -240,7 +240,7 @@
   border-radius: 10px;
   border: 1px solid #f1f6f438;
   background: #102029e6;
-  color: var(--paper);
+  color: var(--ink-on-dark);
   font-size: .82rem;
   text-align: center;
 }
@@ -253,7 +253,7 @@
   border-radius: 999px;
   background: #102029d9;
   border: 1px solid var(--yellow);
-  color: var(--paper);
+  color: var(--ink-on-dark);
   font-size: .8rem;
   font-weight: 750;
   pointer-events: none;
@@ -268,7 +268,7 @@
   display: grid;
   justify-items: center;
   gap: 5px;
-  color: var(--paper);
+  color: var(--ink-on-dark);
   pointer-events: none;
 }
 .booth-countdown > span {
@@ -339,7 +339,7 @@
   border-radius: 12px;
   background: #102029a8;
   backdrop-filter: blur(8px);
-  color: var(--paper);
+  color: var(--ink-on-dark);
   text-align: center;
 }
 .booth-filter-thumb {
@@ -347,7 +347,7 @@
   aspect-ratio: 4 / 3;
   overflow: hidden;
   border-radius: 8px;
-  background: var(--ink);
+  background: #102029;
 }
 .booth-filter-name {
   font-size: .66rem;
@@ -361,7 +361,7 @@
 .booth-filter-chip[aria-pressed="true"] {
   background: var(--grad-primary);
   border-color: var(--yellow);
-  color: var(--ink);
+  color: var(--ink-on-accent);
 }
 .booth-filter-chip:focus-visible { outline-color: var(--yellow); }
 
@@ -385,13 +385,13 @@
   border-radius: 14px;
   background: #102029a6;
   backdrop-filter: blur(10px);
-  color: var(--paper);
+  color: var(--ink-on-dark);
   font-size: .74rem;
   font-weight: 700;
 }
 .booth-modal-icon-btn[aria-pressed="true"] {
   border-color: var(--yellow);
-  background: var(--teal);
+  background: #114c5a;
 }
 .booth-modal-icon-btn:focus-visible, .booth-shutter-ring:focus-visible { outline-color: var(--yellow); }
 
@@ -402,7 +402,7 @@
   width: 72px;
   height: 72px;
   padding: 5px;
-  border: 3px solid var(--paper);
+  border: 3px solid var(--ink-on-dark);
   border-radius: 50%;
   background: transparent;
   box-shadow: 0 8px 22px -6px #00000099;
@@ -414,12 +414,12 @@
   height: 100%;
   border-radius: 50%;
   background: var(--grad-primary);
-  color: var(--ink);
+  color: var(--ink-on-accent);
   transition: transform 120ms ease-out;
 }
 .booth-shutter-ring.is-counting .booth-shutter-inner {
-  background: var(--error);
-  color: var(--paper);
+  background: #b82d3f;
+  color: var(--ink-on-dark);
 }
 .booth-shutter-ring:active .booth-shutter-inner { transform: scale(.92); }
 .booth-modal-retake {
@@ -433,7 +433,7 @@
   border: 1.5px solid #f1f6f459;
   background: #102029cc;
   backdrop-filter: blur(10px);
-  color: var(--paper);
+  color: var(--ink-on-dark);
 }
 .booth-modal-retake:focus-visible { outline-color: var(--yellow); }
 .booth-modal-done {
