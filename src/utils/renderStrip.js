@@ -231,46 +231,83 @@ function paintBackdrop(ctx, backdrop, width, height) {
   ctx.restore()
 }
 
-export async function renderStrip(strip, frameId, backdrop = null) {
+export async function renderStrip(strip, frameId, backdrop = null, format = 'fit') {
   const images = [...strip.querySelectorAll('.strip-window > img')]
   await Promise.all([document.fonts.ready, ...images.map(image => image.decode())])
 
   const bounds = strip.getBoundingClientRect()
   if (!bounds.width || !bounds.height || !images.length) throw new Error('The strip preview is unavailable.')
   const hasBackdrop = Boolean(backdrop && backdrop.type !== 'none')
-  const padX = hasBackdrop ? Math.round(bounds.width * 0.24) : 0
-  const padY = hasBackdrop ? Math.round(Math.max(bounds.width * 0.22, bounds.height * 0.08)) : 0
-  const totalWidth = bounds.width + padX * 2
-  const totalHeight = bounds.height + padY * 2
-  const maxWidth = hasBackdrop ? 1400 : 1200
-  const scale = Math.min(maxWidth / totalWidth, 4096 / totalHeight)
+  const fixedSize = hasBackdrop && format === 'portrait'
+    ? { width: 1080, height: 1920, maxW: 0.78, maxH: 0.80 }
+    : hasBackdrop && format === 'landscape'
+      ? { width: 1920, height: 1080, maxW: 0.76, maxH: 0.84 }
+      : null
+
   const canvas = document.createElement('canvas')
-  canvas.width = Math.ceil(totalWidth * scale)
-  canvas.height = Math.ceil(totalHeight * scale)
-  const ctx = canvas.getContext('2d', { alpha: false })
-  if (!ctx) throw new Error('Canvas is unavailable in this browser.')
-  ctx.scale(canvas.width / totalWidth, canvas.height / totalHeight)
+  let ctx
+  let stripScale
+  let offsetX = 0
+  let offsetY = 0
+  let backdropWidth
+  let backdropHeight
+  let backdropScale = 1
+
+  if (fixedSize) {
+    canvas.width = fixedSize.width
+    canvas.height = fixedSize.height
+    ctx = canvas.getContext('2d', { alpha: false })
+    if (!ctx) throw new Error('Canvas is unavailable in this browser.')
+    // Paint pattern in crisp ~360-640 logical units so dots/grid/gingham look balanced on 1080p.
+    backdropScale = 2
+    backdropWidth = canvas.width / backdropScale
+    backdropHeight = canvas.height / backdropScale
+    stripScale = Math.min((canvas.width * fixedSize.maxW) / bounds.width, (canvas.height * fixedSize.maxH) / bounds.height)
+    offsetX = (canvas.width - bounds.width * stripScale) / 2
+    offsetY = (canvas.height - bounds.height * stripScale) / 2
+  } else {
+    const padX = hasBackdrop ? Math.round(bounds.width * 0.24) : 0
+    const padY = hasBackdrop ? Math.round(Math.max(bounds.width * 0.22, bounds.height * 0.08)) : 0
+    const totalWidth = bounds.width + padX * 2
+    const totalHeight = bounds.height + padY * 2
+    const maxWidth = hasBackdrop ? 1400 : 1200
+    stripScale = Math.min(maxWidth / totalWidth, 4096 / totalHeight)
+    canvas.width = Math.ceil(totalWidth * stripScale)
+    canvas.height = Math.ceil(totalHeight * stripScale)
+    ctx = canvas.getContext('2d', { alpha: false })
+    if (!ctx) throw new Error('Canvas is unavailable in this browser.')
+    backdropScale = canvas.width / totalWidth
+    backdropWidth = totalWidth
+    backdropHeight = totalHeight
+    offsetX = padX * stripScale
+    offsetY = padY * stripScale
+  }
 
   const stripBg = getComputedStyle(strip).backgroundColor
   if (hasBackdrop) {
-    paintBackdrop(ctx, backdrop, totalWidth, totalHeight)
     ctx.save()
-    ctx.shadowColor = 'rgba(16, 32, 41, 0.28)'
-    ctx.shadowBlur = 22
-    ctx.shadowOffsetY = 10
+    ctx.scale(backdropScale, backdropScale)
+    paintBackdrop(ctx, backdrop, backdropWidth, backdropHeight)
+    ctx.restore()
+
+    ctx.save()
+    ctx.shadowColor = 'rgba(16, 32, 41, 0.30)'
+    ctx.shadowBlur = 24 * (stripScale / 2)
+    ctx.shadowOffsetY = 10 * (stripScale / 2)
     ctx.fillStyle = stripBg
-    ctx.fillRect(padX, padY, bounds.width, bounds.height)
+    ctx.fillRect(offsetX, offsetY, bounds.width * stripScale, bounds.height * stripScale)
     ctx.restore()
   }
 
   ctx.save()
-  ctx.translate(padX, padY)
+  ctx.translate(offsetX, offsetY)
+  ctx.scale(stripScale, stripScale)
   ctx.fillStyle = stripBg
   ctx.fillRect(0, 0, bounds.width, bounds.height)
   paintFrameTexture(ctx, frameById(frameId), bounds.width, bounds.height)
-  images.forEach(image => drawPhoto(ctx, image, bounds, scale))
+  images.forEach(image => drawPhoto(ctx, image, bounds, stripScale))
   strip.querySelectorAll('.strip-footer > *').forEach(element => drawFooterText(ctx, element, bounds))
-  strip.querySelectorAll('.placed-sticker').forEach(element => drawSticker(ctx, element, bounds, scale))
+  strip.querySelectorAll('.placed-sticker').forEach(element => drawSticker(ctx, element, bounds, stripScale))
   ctx.restore()
   return canvas
 }

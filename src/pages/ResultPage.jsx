@@ -1,19 +1,22 @@
-import { Ban, Palette, PenLine, RotateCcw } from 'lucide-react'
+import { Ban, Maximize2, Monitor, Palette, PenLine, RotateCcw, Smartphone } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { useSession } from '../context/PhotoBoothContext'
 import { layoutById } from '../data/layouts'
-import { backdropCategories, backdropStyle, stripBackdrops } from '../data/backdrops'
+import { backdropCategories, backdropFormats, backdropStyle, stripBackdrops } from '../data/backdrops'
 import PhotoStrip from '../components/PhotoStrip'
 import FlowHeader from '../components/FlowHeader'
 import StripExports from '../components/StripExports'
 import SaveStrip from '../components/SaveStrip'
+
+const formatIcons = { portrait: Smartphone, landscape: Monitor, fit: Maximize2 }
 
 export default function ResultPage() {
   const { session, reset } = useSession()
   const previewRef = useRef(null)
   const [category, setCategory] = useState('all')
   const [backdropId, setBackdropId] = useState('none')
+  const [format, setFormat] = useState('portrait')
   const [customColor, setCustomColor] = useState('#e8dfd1')
   const layout = layoutById(session.layoutId)
   if (!layout || session.shots.length < layout.count) return <Navigate to="/editor" replace />
@@ -28,11 +31,11 @@ export default function ResultPage() {
 
   return <main className="wrap flow-page" id="main">
     <FlowHeader step="Preview" upload={session.mode === 'upload'} title="Your little keepsake."
-      description="Pick an optional background, then download or print your strip." />
+      description="Pick an optional background and Story or Landscape size, then download or print." />
     <div className="result-grid">
       <section ref={previewRef} className="preview-stage result-stage" aria-label="Finished photo strip">
         {hasBackdrop
-          ? <div className="result-backdrop-mat" style={backdropStyle(backdrop)}>
+          ? <div className={'result-backdrop-mat format-' + format} style={backdropStyle(backdrop)}>
               <PhotoStrip {...session} layout={layout} />
             </div>
           : <PhotoStrip {...session} layout={layout} />}
@@ -71,9 +74,23 @@ export default function ResultPage() {
                 }} />
             </label>
           </div>
+          {hasBackdrop && <div className="backdrop-formats" role="group" aria-label="Background size format">
+            {backdropFormats.map(item => {
+              const Icon = formatIcons[item.id]
+              return <button key={item.id} type="button" className="backdrop-format-btn"
+                aria-pressed={format === item.id}
+                onClick={() => setFormat(item.id)}>
+                <Icon size={15} strokeWidth={1.9} aria-hidden="true" />
+                <span>
+                  <strong>{item.label}</strong>
+                  <small>{item.detail}</small>
+                </span>
+              </button>
+            })}
+          </div>}
         </section>
 
-        <StripExports previewRef={previewRef} frameId={session.frameId} layout={layout} backdrop={backdrop} />
+        <StripExports previewRef={previewRef} frameId={session.frameId} layout={layout} backdrop={backdrop} format={format} />
         <div className="actions result-session-actions">
           <SaveStrip session={session} />
           <Link to="/editor" className="button button-outline"><PenLine size={16} strokeWidth={1.85} aria-hidden="true" /> Back to editor</Link>

@@ -5,6 +5,40 @@
   border-radius: 14px;
   box-shadow: 0 12px 28px -14px #1020294a;
   max-width: 100%;
+  overflow: hidden;
+}
+.result-backdrop-mat.format-portrait {
+  width: min(100%, 280px);
+  aspect-ratio: 9 / 16;
+  padding: 20px 26px;
+}
+.result-backdrop-mat.format-portrait .strip {
+  width: min(100%, 150px);
+}
+.result-backdrop-mat.format-portrait :is(.strip-square, .strip-six) {
+  width: min(100%, 215px);
+}
+.result-backdrop-mat.format-portrait :is(.strip-single, .strip-instant) {
+  width: min(100%, 195px);
+}
+.result-backdrop-mat.format-landscape {
+  width: min(100%, 420px);
+  aspect-ratio: 16 / 9;
+  padding: 14px 24px;
+}
+.result-backdrop-mat.format-landscape .strip {
+  width: min(100%, 72px);
+  padding: 4px;
+}
+.result-backdrop-mat.format-landscape .strip-title { font-size: 7px; }
+.result-backdrop-mat.format-landscape .strip-footer small { font-size: 5.5px; }
+.result-backdrop-mat.format-landscape :is(.strip-square, .strip-six) {
+  width: min(100%, 168px);
+  padding: 6px;
+}
+.result-backdrop-mat.format-landscape :is(.strip-single, .strip-instant) {
+  width: min(100%, 138px);
+  padding: 6px;
 }
 .result-backdrop-mat .strip {
   box-shadow: 0 14px 28px -8px #1020294d;
@@ -98,6 +132,43 @@
   height: 100%;
   opacity: 0;
   cursor: pointer;
+}
+.backdrop-formats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-block-start: 12px;
+  padding-block-start: 12px;
+  border-top: 1px solid var(--line);
+}
+.backdrop-format-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 1px solid var(--control-line);
+  border-radius: 10px;
+  background: var(--surface-card);
+  color: var(--ink);
+  text-align: start;
+  line-height: 1.15;
+  transition: background-color 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out;
+}
+.backdrop-format-btn svg { flex: none; }
+.backdrop-format-btn strong { display: block; font-size: .78rem; font-weight: 800; }
+.backdrop-format-btn small { display: block; font-size: .66rem; color: var(--muted); }
+.backdrop-format-btn[aria-pressed="true"] {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: var(--ink-on-teal);
+}
+.backdrop-format-btn[aria-pressed="true"] small {
+  color: color-mix(in oklab, var(--ink-on-teal) 82%, transparent);
+}
+@media (max-width: 420px) {
+  .backdrop-format-btn { flex-direction: column; text-align: center; gap: 3px; padding: 6px 4px; }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .backdrop-swatch:hover { transform: translateY(-1px); }

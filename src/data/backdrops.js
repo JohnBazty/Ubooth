@@ -1,3 +1,9 @@
+export const backdropFormats = [
+  { id: 'portrait', label: 'Portrait', detail: '9:16 Story / MyDay', width: 1080, height: 1920 },
+  { id: 'landscape', label: 'Landscape', detail: '16:9 Wide', width: 1920, height: 1080 },
+  { id: 'fit', label: 'Fit strip', detail: 'Snug mat', width: null, height: null },
+]
+
 export const backdropCategories = [
   { id: 'all', label: 'All' },
   { id: 'pro', label: 'Pro' },

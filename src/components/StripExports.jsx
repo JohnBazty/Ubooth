@@ -4,11 +4,11 @@ import { createPortal } from 'react-dom'
 import { encodeStrip, renderStrip } from '../utils/renderStrip'
 import './StripExports.css'
 
-export default function StripExports({ previewRef, frameId, layout, backdrop }) {
+export default function StripExports({ previewRef, frameId, layout, backdrop, format = 'fit' }) {
   const [files, setFiles] = useState(null)
   const [error, setError] = useState(false)
   const [retry, setRetry] = useState(0)
-  const backdropKey = backdrop ? backdrop.id + ':' + (backdrop.color ?? '') : 'none'
+  const backdropKey = (backdrop ? backdrop.id + ':' + (backdrop.color ?? '') : 'none') + ':' + format
 
   useEffect(() => {
     const strip = previewRef.current?.querySelector('.strip')
@@ -25,7 +25,7 @@ export default function StripExports({ previewRef, frameId, layout, backdrop }) 
 
     async function prepare(version) {
       try {
-        const canvas = await renderStrip(strip, frameId, backdrop)
+        const canvas = await renderStrip(strip, frameId, backdrop, format)
         const blobs = await Promise.all([encodeStrip(canvas, 'image/png'), encodeStrip(canvas, 'image/jpeg')])
         canvas.width = canvas.height = 1
         if (version !== revision) return
@@ -64,7 +64,10 @@ export default function StripExports({ previewRef, frameId, layout, backdrop }) 
     }
   }, [previewRef, frameId, backdropKey, retry])
 
-  const filename = 'pose-and-cons-' + layout.id
+  const formatSuffix = backdrop && backdrop.type !== 'none' && format !== 'fit'
+    ? (format === 'portrait' ? '-story' : '-landscape')
+    : ''
+  const filename = 'pose-and-cons-' + layout.id + formatSuffix
   const printWidth = layout.columns > 1 || layout.count === 1 ? '4in' : '2in'
 
   return <div className="export-panel">
