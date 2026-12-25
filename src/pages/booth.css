@@ -143,13 +143,29 @@
   place-items: center;
   width: 36px;
   height: 28px;
+  padding: 0;
   overflow: hidden;
   border-radius: 6px;
   border: 1px dashed #f1f6f44d;
+  background: transparent;
   color: #f1f6f4b8;
   font-size: .72rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
+}
+.booth-modal-error {
+  position: absolute;
+  inset: calc(max(12px, env(safe-area-inset-top)) + 92px) 16px auto;
+  z-index: 4;
+  max-width: 420px;
+  margin-inline: auto;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid #f1f6f438;
+  background: #102029e6;
+  color: var(--paper);
+  font-size: .82rem;
+  text-align: center;
 }
 .booth-strip-slot.is-next {
   border-style: solid;

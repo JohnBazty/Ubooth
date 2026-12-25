@@ -32,7 +32,10 @@ export default function LayoutPage() {
         const disabled = upload && layout.count > session.uploads.length
         const active = selected?.id === layout.id
         return <button className="layout-card" key={layout.id} type="button" disabled={disabled}
-          aria-pressed={active} onClick={() => chooseLayout(layout.id, featuredFrame?.id)}>
+          aria-pressed={active} onClick={() => {
+            chooseLayout(layout.id, featuredFrame?.id)
+            if (!upload) navigate('/booth', { state: { autoCamera: true } })
+          }}>
           <span className="layout-art">
             <span className={'layout-mini mini-' + layout.id} style={{ '--columns': layout.columns, '--shot-ratio': layout.ratio }}>
               {Array.from({ length: layout.count }, (_, i) => <span key={i} />)}
@@ -48,7 +51,8 @@ export default function LayoutPage() {
         ? selected.name + (upload && selected.count < session.uploads.length ? ' · Uses the first ' + selected.count + (selected.count === 1 ? ' photo' : ' photos') : '') +
           (!fitsFrame(selected) ? ' · Starts with Classic White' : '')
         : featuredFrame?.layouts ? featuredFrame.name + ' fits the vertical strip layouts' : 'Select a layout to continue'}</p>
-      <button type="button" className="button button-primary" disabled={!selected} onClick={() => navigate(upload ? '/editor' : '/booth')}>
+      <button type="button" className="button button-primary" disabled={!selected}
+        onClick={() => navigate(upload ? '/editor' : '/booth', upload ? undefined : { state: { autoCamera: true } })}>
         {upload ? 'Edit photo strip' : 'Open camera booth'} <ArrowRight size={17} strokeWidth={1.85} aria-hidden="true" />
       </button>
     </div>

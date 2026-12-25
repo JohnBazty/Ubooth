@@ -1,6 +1,6 @@
 import { Aperture, ArrowRight, Camera, Check, FlipHorizontal2, Images, Maximize2, Minimize2, RotateCcw, SwitchCamera, Timer, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { Link, Navigate } from 'react-router-dom'
+import { Link, Navigate, useLocation } from 'react-router-dom'
 import { useSession } from '../context/PhotoBoothContext'
 import { layoutById, samples } from '../data/layouts'
 import { filters, photoFilter } from '../data/filters'
@@ -17,10 +17,11 @@ const quickFilters = filters.filter(({ id }) => [
 
 export default function BoothPage() {
   const { session, update } = useSession()
+  const { state } = useLocation()
   const layout = layoutById(session.layoutId)
   const { camera, shots } = session
   const [capture, setCapture] = useState(null)
-  const [expanded, setExpanded] = useState(false)
+  const [expanded, setExpanded] = useState(() => Boolean(state?.autoCamera))
   const [flashing, setFlashing] = useState(false)
   const [autoMode, setAutoMode] = useState(true)
   const [justCaptured, setJustCaptured] = useState(null)
@@ -31,12 +32,13 @@ export default function BoothPage() {
   const actionRef = useRef(null)
   const viewfinderRef = useRef(null)
   const focusAfterCapture = useRef(null)
+  const startedAutoCamera = useRef(false)
   const complete = shots.length === layout?.count
   const capturing = Boolean(capture)
   const live = liveCamera.status === 'ready'
   const connecting = ['requesting', 'starting'].includes(liveCamera.status)
   const cameraBusy = capturing || connecting
-  const showModal = live && expanded
+  const showModal = expanded
   const nextIndex = capture?.index ?? shots.length
   const preview = capture?.photo?.src ? capture.photo : (complete
     ? shots[lastShot] ?? shots.at(-1)
@@ -58,8 +60,10 @@ export default function BoothPage() {
   }, [showModal])
 
   useEffect(() => {
-    if (!live && expanded) setExpanded(false)
-  }, [live, expanded])
+    if (!state?.autoCamera || startedAutoCamera.current || !layout || session.mode === 'upload') return
+    startedAutoCamera.current = true
+    liveCamera.start()
+  }, [state?.autoCamera, layout, session.mode])
 
   useEffect(() => {
     if (!justCaptured) return
@@ -138,8 +142,8 @@ export default function BoothPage() {
     }
     setAnnouncement('')
     setCaptureError('')
-    const autoClose = live && !expanded
-    if (live && !expanded) setExpanded(true)
+    const autoClose = false
+    if (!expanded) setExpanded(true)
     else viewfinderRef.current?.scrollIntoView({ behavior: 'instant', block: 'nearest' })
     setCapture({ index, retakeButton, remaining: camera.delay, live, autoClose, photo: {
       ...(live ? { intensity: 100 } : photo), mirrored: camera.mirrored, filter: camera.filter,
@@ -190,6 +194,14 @@ export default function BoothPage() {
           <div className="booth-viewfinder-meta">
             <div className="booth-meta-left">
               <span className="booth-meta-pill">{live && <span className="booth-live-dot" aria-hidden="true" />}{cameraLabel}</span>
+              {showModal && <button type="button" className="booth-meta-btn" disabled={capturing}
+                onClick={() => {
+                  setCaptureError('')
+                  if (live || connecting) liveCamera.stop()
+                  else liveCamera.start()
+                }}>
+                {live || connecting ? <><Images size={13} strokeWidth={2} aria-hidden="true" /> Sample</> : <><Camera size={13} strokeWidth={2} aria-hidden="true" /> Camera</>}
+              </button>}
               {showModal && <button type="button" className="booth-meta-btn" disabled={cameraBusy}
                 onClick={cycleTimer} aria-label={'Timer ' + camera.delay + ' seconds. Tap to change.'}>
                 <Timer size={14} strokeWidth={2} aria-hidden="true" />{camera.delay}s
@@ -202,11 +214,11 @@ export default function BoothPage() {
 
             <div className="booth-meta-right">
               <span className="booth-meta-pill">{shotStatus}</span>
-              {live && <button type="button" className="booth-expand-btn"
+              <button type="button" className="booth-expand-btn"
                 aria-label={showModal ? 'Close fullscreen camera' : 'Open fullscreen camera'}
                 onClick={() => setExpanded(value => !value)}>
                 {showModal ? <Minimize2 size={16} strokeWidth={2} aria-hidden="true" /> : <Maximize2 size={16} strokeWidth={2} aria-hidden="true" />}
-              </button>}
+              </button>
             </div>
           </div>
 
@@ -214,11 +226,22 @@ export default function BoothPage() {
             {Array.from({ length: layout.count }, (_, index) => {
               const shot = shots[index]
               const isCurrent = index === nextIndex && !complete
-              return <span key={index} className={'booth-strip-slot' + (shot ? ' is-filled' : '') + (isCurrent ? ' is-next' : '')}>
-                {shot ? <img src={shot.src} alt={'Shot ' + (index + 1)} style={{ scale: shot.mirrored ? '-1 1' : undefined }} /> : index + 1}
+              if (shot) {
+                return <button type="button" key={index} className="booth-strip-slot is-filled"
+                  aria-label={'Retake shot ' + (index + 1)} disabled={cameraBusy}
+                  onClick={() => startCapture(index)}>
+                  <img src={shot.src} alt="" style={{ scale: shot.mirrored ? '-1 1' : undefined }} />
+                </button>
+              }
+              return <span key={index} className={'booth-strip-slot' + (isCurrent ? ' is-next' : '')}>
+                {index + 1}
               </span>
             })}
           </div>}
+
+          {showModal && (liveCamera.error || captureError) && <p className="booth-modal-error" role="alert">
+            {liveCamera.error || captureError}
+          </p>}
 
           {justCaptured && showModal && <div className="booth-snap-toast" aria-hidden="true">
             <img src={justCaptured} alt="" style={{ scale: videoLook.mirrored ? '-1 1' : undefined }} />
@@ -261,10 +284,11 @@ export default function BoothPage() {
                     </span>
                   </button>}
 
-              <button type="button" className="booth-modal-icon-btn" disabled={cameraBusy || !liveCamera.canSwitch}
-                aria-label="Switch camera" onClick={() => liveCamera.switchCamera()}>
+              <button type="button" className="booth-modal-icon-btn" disabled={cameraBusy || (live ? !liveCamera.canSwitch : complete)}
+                aria-label={live ? 'Switch camera' : 'Switch pose'}
+                onClick={() => live ? liveCamera.switchCamera() : setCamera({ angle: (camera.angle + 1) % samples.length })}>
                 <SwitchCamera size={19} strokeWidth={1.85} aria-hidden="true" />
-                <span>Flip</span>
+                <span>{live ? 'Flip' : 'Pose'}</span>
               </button>
             </div>
           </div>}
