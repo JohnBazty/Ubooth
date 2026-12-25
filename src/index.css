@@ -219,7 +219,7 @@ input[type="color"] { width: 44px; height: 44px; padding: 4px; cursor: pointer; 
   .layout-name { font-size: .9rem; }
   .flow-meta { justify-content: flex-start; gap: 0 6px; }
   .flow-steps { margin-inline-start: auto; padding: 3px; gap: 2px; }
-  .flow-step-link, .flow-step-label { padding: 4px 8px; font-size: .74rem; min-height: 30px; }
+  .flow-step-link, .flow-step-label { display: inline-flex; align-items: center; padding: 6px 8px; font-size: .74rem; min-height: 40px; }
   .flow-steps li svg { display: none; }
   .flow-back { font-size: .82rem; }
   .page-heading { margin-block-end: 15px; }

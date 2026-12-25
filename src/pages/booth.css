@@ -94,10 +94,19 @@
 .booth-corner.bl { bottom: 0; left: 0; border-right: 0; border-top: 0; border-bottom-left-radius: 10px; }
 .booth-corner.br { bottom: 0; right: 0; border-left: 0; border-top: 0; border-bottom-right-radius: 10px; }
 
-.booth-viewfinder-meta {
+.booth-modal-top {
   position: absolute;
-  inset: max(12px, env(safe-area-inset-top)) 12px auto;
+  inset: max(10px, env(safe-area-inset-top)) 10px auto;
   z-index: 4;
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  pointer-events: none;
+}
+.booth-modal-top > * { pointer-events: auto; }
+
+.booth-viewfinder-meta {
+  width: 100%;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -109,8 +118,8 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  min-height: 36px;
-  padding: 5px 10px;
+  min-height: 40px;
+  padding: 6px 10px;
   background: #102029ba;
   backdrop-filter: blur(10px);
   border: 1px solid #f1f6f42b;
@@ -135,8 +144,8 @@
 .booth-expand-btn {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   border: 1px solid #f1f6f438;
   border-radius: 50%;
   background: #102029ba;
@@ -146,28 +155,29 @@
 
 /* Clickable mini filmstrip inside camera modal for instant 1-tap retakes. */
 .booth-modal-strip {
-  position: absolute;
-  inset: calc(max(12px, env(safe-area-inset-top)) + 50px) auto auto 50%;
-  z-index: 4;
-  transform: translateX(-50%);
   display: flex;
   align-items: center;
   gap: 7px;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
   padding: 6px 8px;
   border: 1px solid #f1f6f42e;
   border-radius: 14px;
   background: #102029b5;
   backdrop-filter: blur(10px);
 }
+.booth-modal-strip::-webkit-scrollbar { display: none; }
 .booth-strip-slot {
+  flex: none;
   position: relative;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 34px;
+  min-width: 44px;
+  height: 40px;
   padding: 0;
   overflow: hidden;
-  border-radius: 7px;
+  border-radius: 8px;
   border: 1.5px dashed #f1f6f455;
   background: transparent;
   color: #f1f6f4d9;
@@ -200,11 +210,7 @@
 .booth-strip-slot:focus-visible { outline-color: var(--yellow); }
 
 .booth-modal-error {
-  position: absolute;
-  inset: calc(max(12px, env(safe-area-inset-top)) + 104px) 16px auto;
-  z-index: 4;
   max-width: 420px;
-  margin-inline: auto;
   padding: 8px 12px;
   border-radius: 10px;
   border: 1px solid #f1f6f438;
@@ -215,10 +221,6 @@
 }
 
 .booth-snap-toast {
-  position: absolute;
-  inset: calc(max(12px, env(safe-area-inset-top)) + 104px) auto auto 50%;
-  z-index: 5;
-  transform: translateX(-50%);
   display: inline-flex;
   align-items: center;
   gap: 7px;

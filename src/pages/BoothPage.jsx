@@ -288,53 +288,55 @@ export default function BoothPage() {
         <span className="booth-corner br" />
       </div>}
 
-      <div className="booth-viewfinder-meta">
-        <div className="booth-meta-left">
-          <span className="booth-meta-pill">{live && <span className="booth-live-dot" aria-hidden="true" />}{live ? 'Live' : connecting ? 'Starting…' : 'Camera off'}</span>
-          <button type="button" className="booth-meta-btn" disabled={cameraBusy}
-            onClick={cycleTimer} aria-label={'Timer ' + camera.delay + ' seconds. Tap to change.'}>
-            <Timer size={14} strokeWidth={2} aria-hidden="true" />{camera.delay}s
-          </button>
-          {layout.count > 1 && <button type="button" className="booth-meta-btn" disabled={cameraBusy}
-            aria-pressed={autoMode} onClick={() => setAutoMode(value => !value)}>
-            Auto {autoMode ? 'on' : 'off'}
-          </button>}
+      <div className="booth-modal-top">
+        <div className="booth-viewfinder-meta">
+          <div className="booth-meta-left">
+            <span className="booth-meta-pill">{live && <span className="booth-live-dot" aria-hidden="true" />}{live ? 'Live' : connecting ? 'Starting…' : 'Camera off'}</span>
+            <button type="button" className="booth-meta-btn" disabled={cameraBusy}
+              onClick={cycleTimer} aria-label={'Timer ' + camera.delay + ' seconds. Tap to change.'}>
+              <Timer size={14} strokeWidth={2} aria-hidden="true" />{camera.delay}s
+            </button>
+            {layout.count > 1 && <button type="button" className="booth-meta-btn" disabled={cameraBusy}
+              aria-pressed={autoMode} onClick={() => setAutoMode(value => !value)}>
+              Auto {autoMode ? 'on' : 'off'}
+            </button>}
+          </div>
+          <div className="booth-meta-right">
+            <span className={'booth-meta-pill' + (complete && !capturing ? ' is-done' : '')}>
+              {complete && !capturing && <Check size={14} strokeWidth={2.5} aria-hidden="true" />}
+              {shotStatus}
+            </span>
+            <button type="button" className="booth-expand-btn" aria-label="Close camera" onClick={closeCamera}>
+              <X size={18} strokeWidth={2.2} aria-hidden="true" />
+            </button>
+          </div>
         </div>
-        <div className="booth-meta-right">
-          <span className={'booth-meta-pill' + (complete && !capturing ? ' is-done' : '')}>
-            {complete && !capturing && <Check size={14} strokeWidth={2.5} aria-hidden="true" />}
-            {shotStatus}
-          </span>
-          <button type="button" className="booth-expand-btn" aria-label="Close camera" onClick={closeCamera}>
-            <X size={18} strokeWidth={2.2} aria-hidden="true" />
-          </button>
-        </div>
+
+        {layout.count > 1 && <div className="booth-modal-strip" role="group" aria-label="Select or retake a shot">
+          {Array.from({ length: layout.count }, (_, index) => {
+            const shot = shots[index]
+            const isCurrent = index === activeSlot
+            return <button type="button" key={index}
+              className={'booth-strip-slot' + (shot ? ' is-filled' : '') + (isCurrent ? ' is-next' : '')}
+              disabled={cameraBusy}
+              aria-pressed={isCurrent}
+              aria-label={shot ? 'Retake shot ' + (index + 1) : 'Select shot ' + (index + 1)}
+              onClick={() => handleSlotTap(index)}>
+              {shot
+                ? <><img src={shot.src} alt="" style={{ scale: shot.mirrored ? '-1 1' : undefined }} />
+                    <span className="booth-slot-badge" aria-hidden="true"><RotateCcw size={10} strokeWidth={2.5} /></span></>
+                : index + 1}
+            </button>
+          })}
+        </div>}
+
+        {captureError && <p className="booth-modal-error" role="alert">{captureError}</p>}
+
+        {justCaptured && <div className="booth-snap-toast" aria-hidden="true">
+          <img src={justCaptured} alt="" style={{ scale: videoLook.mirrored ? '-1 1' : undefined }} />
+          <span><Check size={14} strokeWidth={2.5} /> Saved</span>
+        </div>}
       </div>
-
-      {layout.count > 1 && <div className="booth-modal-strip" role="group" aria-label="Select or retake a shot">
-        {Array.from({ length: layout.count }, (_, index) => {
-          const shot = shots[index]
-          const isCurrent = index === activeSlot
-          return <button type="button" key={index}
-            className={'booth-strip-slot' + (shot ? ' is-filled' : '') + (isCurrent ? ' is-next' : '')}
-            disabled={cameraBusy}
-            aria-pressed={isCurrent}
-            aria-label={shot ? 'Retake shot ' + (index + 1) : 'Select shot ' + (index + 1)}
-            onClick={() => handleSlotTap(index)}>
-            {shot
-              ? <><img src={shot.src} alt="" style={{ scale: shot.mirrored ? '-1 1' : undefined }} />
-                  <span className="booth-slot-badge" aria-hidden="true"><RotateCcw size={10} strokeWidth={2.5} /></span></>
-              : index + 1}
-          </button>
-        })}
-      </div>}
-
-      {captureError && <p className="booth-modal-error" role="alert">{captureError}</p>}
-
-      {justCaptured && <div className="booth-snap-toast" aria-hidden="true">
-        <img src={justCaptured} alt="" style={{ scale: videoLook.mirrored ? '-1 1' : undefined }} />
-        <span><Check size={14} strokeWidth={2.5} /> Saved</span>
-      </div>}
 
       {capturing && <div className="booth-countdown" aria-hidden="true">
         <span>{capture.remaining}</span>
