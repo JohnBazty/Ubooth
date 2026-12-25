@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Aperture, ArrowRight, Bookmark, LogOut, PenLine, Trash2 } from 'lucide-react'
+import { Aperture, ArrowRight, Bookmark, Download, LogOut, PenLine, Trash2 } from 'lucide-react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useSession } from '../context/PhotoBoothContext'
@@ -9,6 +9,7 @@ import { deletePhotoSession, listPhotoSessions, readPhotoSession } from '../lib/
 import { loadSupabase } from '../lib/supabase'
 import PhotoStrip from '../components/PhotoStrip'
 import UploadButton from '../components/UploadButton'
+import { encodeStrip, renderStrip } from '../utils/renderStrip'
 import './account.css'
 
 const dateFormatter = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
@@ -18,18 +19,87 @@ function stripTitle(row) {
   return (typeof title === 'string' && title.trim()) || layoutById(row.layout_key)?.name || 'Photo strip'
 }
 
-function StripThumbnail({ row }) {
+function StripPlaceholder({ row }) {
   const layout = layoutById(row.layout_key) ?? layoutById('four')
   const frame = frameById(row.editor_state?.frameId)
   const bg = row.editor_state?.colors?.background || frame.background
-  return <div className="library-card-art" aria-hidden="true">
-    <div className={'library-mini-strip pattern-' + frame.pattern}
-      style={{ '--frame': bg, '--frame-accent': frame.accent, '--columns': layout.columns, '--shot-ratio': layout.ratio }}>
-      <div className="library-mini-grid">
-        {Array.from({ length: layout.count }, (_, i) => <span key={i} />)}
-      </div>
+  return <div className={'gallery-mini-strip pattern-' + frame.pattern}
+    style={{ '--frame': bg, '--frame-accent': frame.accent, '--columns': layout.columns, '--shot-ratio': layout.ratio }}>
+    <div className="gallery-mini-grid">
+      {Array.from({ length: layout.count }, (_, i) => <span key={i} />)}
     </div>
   </div>
+}
+
+function GalleryCard({ userId, row, busy, opening, downloading, deleting, onEdit, onDelete, onDownload }) {
+  const [preview, setPreview] = useState(null)
+  const stripBoxRef = useRef(null)
+  const layout = layoutById(row.layout_key) ?? layoutById('four')
+  const frame = frameById(row.editor_state?.frameId)
+  const title = stripTitle(row)
+
+  useEffect(() => {
+    let active = true
+    let urls = []
+    readPhotoSession(userId, row)
+      .then(saved => {
+        if (!active) return
+        const shots = saved.photos.map(({ blob, ...settings }) => {
+          const src = URL.createObjectURL(blob)
+          urls.push(src)
+          return { ...settings, src }
+        })
+        setPreview({ ...saved, shots })
+      })
+      .catch(() => {
+        // Placeholder stays visible if a single thumbnail fails to load.
+      })
+    return () => {
+      active = false
+      urls.forEach(url => URL.revokeObjectURL(url))
+    }
+  }, [userId, row.id])
+
+  const stripProps = preview ? { ...preview, layout } : null
+
+  return <li className="gallery-card">
+    <div className="gallery-stage" ref={stripBoxRef}>
+      {stripProps
+        ? <div className={'gallery-strip-wrap layout-' + layout.id}>
+            <PhotoStrip {...stripProps} imageLoading="lazy" />
+          </div>
+        : <div className="gallery-loading-wrap" aria-hidden="true">
+            <StripPlaceholder row={row} />
+          </div>}
+    </div>
+    <div className="gallery-card-body">
+      <div className="gallery-card-meta">
+        <h2>{title}</h2>
+        <p>{layout.name} · {frame.name}</p>
+        <time dateTime={row.created_at}>{dateFormatter.format(new Date(row.created_at))}</time>
+      </div>
+      <div className="gallery-card-actions">
+        <button type="button" className="button button-primary gallery-download-btn"
+          aria-label={'Download strip: ' + title}
+          disabled={busy || !stripProps}
+          onClick={() => onDownload(row, stripBoxRef.current?.querySelector('.strip'))}>
+          <Download size={15} strokeWidth={2} aria-hidden="true" />
+          {downloading ? 'Saving…' : 'Download'}
+        </button>
+        <button type="button" className="button button-outline gallery-icon-btn"
+          aria-label={'Edit strip: ' + title} title="Edit strip"
+          disabled={busy} onClick={() => onEdit(row)}>
+          <PenLine size={15} strokeWidth={1.85} aria-hidden="true" />
+          <span>{opening ? 'Opening…' : 'Edit'}</span>
+        </button>
+        <button type="button" className="button button-danger-outline gallery-delete-btn"
+          aria-label={'Delete strip: ' + title} title="Delete strip"
+          disabled={busy} onClick={() => onDelete(row)}>
+          <Trash2 size={15} strokeWidth={1.85} aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+  </li>
 }
 
 function SessionLibrary({ user }) {
@@ -39,6 +109,7 @@ function SessionLibrary({ user }) {
   const [hasMore, setHasMore] = useState(false)
   const [loading, setLoading] = useState(true)
   const [opening, setOpening] = useState(null)
+  const [downloading, setDownloading] = useState(null)
   const [deleting, setDeleting] = useState(null)
   const [confirmRow, setConfirmRow] = useState(null)
   const [status, setStatus] = useState('')
@@ -100,6 +171,36 @@ function SessionLibrary({ user }) {
     }
   }
 
+  async function download(row, stripElement) {
+    if (!stripElement) {
+      setError('This strip preview is still loading. Try again in a moment.')
+      return
+    }
+    setDownloading(row.id)
+    setError('')
+    setStatus('')
+    try {
+      const frameId = frameById(row.editor_state?.frameId).id
+      const canvas = await renderStrip(stripElement, frameId)
+      const blob = await encodeStrip(canvas, 'image/png')
+      canvas.width = canvas.height = 1
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      const safeName = stripTitle(row).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || row.layout_key
+      link.href = url
+      link.download = 'pose-and-cons-' + safeName + '.png'
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+      setStatus('Downloaded "' + stripTitle(row) + '".')
+    } catch {
+      setError('This strip could not be downloaded. Open it in the editor and try again.')
+    } finally {
+      if (active.current) setDownloading(null)
+    }
+  }
+
   async function confirmDelete() {
     if (!confirmRow) return
     const target = confirmRow
@@ -133,17 +234,17 @@ function SessionLibrary({ user }) {
     }
   }
 
-  const busy = Boolean(opening) || Boolean(deleting) || signingOut
+  const busy = Boolean(opening) || Boolean(downloading) || Boolean(deleting) || signingOut
   const initial = (user.email?.[0] ?? 'U').toUpperCase()
   const countLabel = loading && !rows.length
-    ? 'Checking library…'
+    ? 'Checking gallery…'
     : rows.length === 1 ? '1 saved strip' : rows.length + (hasMore ? '+' : '') + ' saved strips'
 
   return <>
     <header className="library-hero">
       <div className="library-hero-copy">
         <h1>Saved strips.</h1>
-        <p>Reopen a photo strip to edit, download, or print it again.</p>
+        <p>Your private photobooth gallery. Download, edit, or print anytime.</p>
         <span className="library-count-pill">
           <Bookmark size={14} strokeWidth={2} aria-hidden="true" />
           <span>{countLabel}</span>
@@ -173,7 +274,7 @@ function SessionLibrary({ user }) {
         </div>
       </div>
       <div className="library-empty-copy">
-        <h2 id="empty-library-title">Your keepsake shelf is ready.</h2>
+        <h2 id="empty-library-title">Your keepsake gallery is ready.</h2>
         <p>Take photos in the booth or upload your favorites, customize the frame and film look, then choose <strong>Save strip</strong> to store it privately here.</p>
         <div className="actions library-empty-actions">
           <Link className="button button-primary" to="/layouts" onClick={reset}>
@@ -184,32 +285,15 @@ function SessionLibrary({ user }) {
       </div>
     </section>}
 
-    {rows.length > 0 && <ul className="library-grid">
-      {rows.map(row => {
-        const title = stripTitle(row)
-        const layoutName = layoutById(row.layout_key)?.name ?? 'Saved strip'
-        const frameName = frameById(row.editor_state?.frameId).name
-        return <li key={row.id} className="library-card">
-          <StripThumbnail row={row} />
-          <div className="library-card-body">
-            <div className="library-card-meta">
-              <h2>{title}</h2>
-              <p>{layoutName} · {frameName}</p>
-              <time dateTime={row.created_at}>{dateFormatter.format(new Date(row.created_at))}</time>
-            </div>
-            <div className="library-row-actions">
-              <button type="button" className="button button-outline" aria-label={'Edit strip: ' + title}
-                disabled={busy} onClick={() => open(row)}>
-                <PenLine size={15} strokeWidth={1.85} aria-hidden="true" /> {opening === row.id ? 'Opening…' : 'Edit strip'}
-              </button>
-              <button type="button" className="button button-danger-outline" aria-label={'Delete strip: ' + title}
-                disabled={busy} onClick={() => setConfirmRow(row)}>
-                <Trash2 size={15} strokeWidth={1.85} aria-hidden="true" /> {deleting === row.id ? 'Deleting…' : 'Delete'}
-              </button>
-            </div>
-          </div>
-        </li>
-      })}
+    {rows.length > 0 && <ul className="gallery-grid" aria-label="Saved photo strips gallery">
+      {rows.map(row => <GalleryCard key={row.id} userId={user.id} row={row}
+        busy={busy}
+        opening={opening === row.id}
+        downloading={downloading === row.id}
+        deleting={deleting === row.id}
+        onEdit={open}
+        onDownload={download}
+        onDelete={setConfirmRow} />)}
     </ul>}
 
     <p className="muted" role="status" hidden={!loading}>Loading saved strips…</p>
@@ -222,7 +306,7 @@ function SessionLibrary({ user }) {
       onCancel={event => { event.preventDefault(); setConfirmRow(null) }}>
       {confirmRow && <>
         <h2 id="delete-strip-title">Delete “{stripTitle(confirmRow)}”?</h2>
-        <p>This permanently deletes the saved strip and its uploaded photos from your private library. This cannot be undone.</p>
+        <p>This permanently deletes the saved strip and its uploaded photos from your private gallery. This cannot be undone.</p>
         <div className="actions confirm-dialog-actions">
           <button type="button" className="button button-outline" onClick={() => setConfirmRow(null)}>Cancel</button>
           <button type="button" className="button button-danger" onClick={confirmDelete}>
@@ -240,7 +324,7 @@ export default function SavedPage() {
 
   return <main className="wrap flow-page library-page" id="main">
     {loading ? <>
-      <header className="page-heading"><h1>Saved strips.</h1><p>Reopen a photo strip to edit, download, or print it again.</p></header>
+      <header className="page-heading"><h1>Saved strips.</h1><p>Your private photobooth gallery. Download, edit, or print anytime.</p></header>
       <p role="status">Loading your account…</p>
     </> : <SessionLibrary user={user} key={user.id} />}
   </main>
