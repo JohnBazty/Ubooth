@@ -50,8 +50,9 @@ export default function EditorPage() {
 
   function startPhotoDrag(event, index, shot) {
     setShotIndex(index)
-    if (event.type !== 'pointerdown' || event.button !== 0) return
-    event.currentTarget.setPointerCapture(event.pointerId)
+    if (event.pointerType === 'mouse' && event.button !== 0) return
+    event.preventDefault()
+    try { event.currentTarget.setPointerCapture(event.pointerId) } catch {}
     const bounds = event.currentTarget.getBoundingClientRect()
     photoDrag.current = {
       index,
@@ -74,8 +75,8 @@ export default function EditorPage() {
     const { index, startX, startY, posX, posY, mirrored, width, height } = photoDrag.current
     const clamp = value => Math.min(100, Math.max(0, Math.round(value)))
     const dirX = mirrored ? 1 : -1
-    const nextX = clamp(posX + ((event.clientX - startX) / width) * 100 * dirX)
-    const nextY = clamp(posY - ((event.clientY - startY) / height) * 100)
+    const nextX = clamp(posX + ((event.clientX - startX) / width) * 140 * dirX)
+    const nextY = clamp(posY - ((event.clientY - startY) / height) * 140)
     update(previous => ({
       shots: previous.shots.map((item, i) => i === index ? { ...item, posX: nextX, posY: nextY } : item),
     }))

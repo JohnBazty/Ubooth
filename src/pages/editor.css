@@ -10,8 +10,21 @@
   min-height: 245px; max-height: min(66svh, 610px); overflow: auto;
   padding: 13px; place-items: safe center;
 }
-.strip-window.is-movable { cursor: grab; touch-action: none; }
+.strip-window.is-movable {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
 .strip-window.is-movable:active { cursor: grabbing; }
+.strip-window.is-movable .photo {
+  pointer-events: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
 .strip-window.is-selected-photo { outline: 2px solid var(--yellow); outline-offset: -2px; }
 .editor-stage button.placed-sticker { min-width: 36px; min-height: 36px; }
 .editor-tools { padding: 12px; }
@@ -129,7 +142,7 @@
   .editor-preview { position: static; }
   .editor-preview-bar { margin-block-end: 4px; }
   .editor-preview .editor-stage { min-height: 120px; max-height: min(35svh, 260px); padding: 8px; }
-  .editor-preview .editor-stage .strip { width: min(100%, 108px); padding: 6px; }
+  .editor-preview .editor-stage .strip { width: min(100%, 132px); padding: 6px; }
   .editor-preview .editor-stage :is(.strip-square, .strip-six) { width: min(100%, 184px); }
   .editor-preview .editor-stage :is(.strip-single, .strip-instant) { width: min(100%, 134px); }
   .editor-preview .editor-stage .strip-title { font-size: max(10px, calc(var(--strip-text-size) * 0.72)); }
