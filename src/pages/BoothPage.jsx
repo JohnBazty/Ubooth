@@ -301,7 +301,10 @@ export default function BoothPage() {
           </button>}
         </div>
         <div className="booth-meta-right">
-          <span className="booth-meta-pill">{shotStatus}</span>
+          <span className={'booth-meta-pill' + (complete && !capturing ? ' is-done' : '')}>
+            {complete && !capturing && <Check size={14} strokeWidth={2.5} aria-hidden="true" />}
+            {shotStatus}
+          </span>
           <button type="button" className="booth-expand-btn" aria-label="Close camera" onClick={closeCamera}>
             <X size={18} strokeWidth={2.2} aria-hidden="true" />
           </button>
@@ -362,7 +365,7 @@ export default function BoothPage() {
 
           {complete && !capturing
             ? <Link className="button button-primary booth-modal-done" to="/editor" onClick={() => liveCamera.stop()}>
-                Customize strip <ArrowRight size={17} strokeWidth={2} aria-hidden="true" />
+                Edit strip <ArrowRight size={17} strokeWidth={2} aria-hidden="true" />
               </Link>
             : <button type="button" className={'booth-shutter-ring' + (capturing ? ' is-counting' : '')}
                 disabled={connecting || !live}

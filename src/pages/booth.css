@@ -120,6 +120,11 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+.booth-meta-pill.is-done {
+  background: #177245;
+  border-color: #6ee7a8;
+  color: #f4fdf7;
+}
 .booth-meta-btn[aria-pressed="true"] {
   background: var(--teal);
   border-color: var(--yellow);
@@ -394,6 +399,9 @@
   flex: 1 1 auto;
   max-width: 210px;
   min-height: 52px;
+  justify-content: center;
+  text-align: center;
+  white-space: nowrap;
   border-radius: 999px;
 }
 
