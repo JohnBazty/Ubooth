@@ -3,9 +3,10 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { useSession } from '../context/PhotoBoothContext'
 import { layoutById, samples } from '../data/layouts'
-import { filters } from '../data/filters'
+import { filters, photoFilter } from '../data/filters'
 import { Photo } from '../components/PhotoStrip'
 import FlowHeader from '../components/FlowHeader'
+import useBoothCamera from '../hooks/useBoothCamera'
 import './booth.css'
 
 const delays = [3, 5, 10]
@@ -17,13 +18,18 @@ export default function BoothPage() {
   const [capture, setCapture] = useState(null)
   const [lastShot, setLastShot] = useState(null)
   const [announcement, setAnnouncement] = useState('')
+  const [captureError, setCaptureError] = useState('')
+  const liveCamera = useBoothCamera()
   const actionRef = useRef(null)
   const viewfinderRef = useRef(null)
   const focusAfterCapture = useRef(null)
   const complete = shots.length === layout?.count
   const capturing = Boolean(capture)
+  const live = liveCamera.status === 'ready'
+  const connecting = ['requesting', 'starting'].includes(liveCamera.status)
+  const cameraBusy = capturing || connecting
   const nextIndex = capture?.index ?? shots.length
-  const preview = capture?.photo ?? (complete
+  const preview = capture?.photo?.src ? capture.photo : (complete
     ? shots[lastShot] ?? shots.at(-1)
     : { ...samples[(nextIndex + camera.angle) % samples.length], ...camera })
 
@@ -36,22 +42,32 @@ export default function BoothPage() {
 
   useEffect(() => {
     if (!capture) return
+    if (capture.live && !live) {
+      setCaptureError('The camera stopped. Reconnect it or capture using sample photos.')
+      finishCapture()
+      return
+    }
     const timer = window.setTimeout(() => {
       if (capture.remaining > 1) {
         setCapture({ ...capture, remaining: capture.remaining - 1 })
       } else {
-        update(previous => {
-          const next = [...previous.shots]
-          next[capture.index] = capture.photo
-          return { shots: next }
-        })
-        setLastShot(capture.index)
-        setAnnouncement('Shot ' + (capture.index + 1) + (capture.retakeButton ? ' replaced.' : ' captured.'))
+        try {
+          const photo = capture.live ? { ...capture.photo, src: liveCamera.readFrame() } : capture.photo
+          update(previous => {
+            const next = [...previous.shots]
+            next[capture.index] = photo
+            return { shots: next }
+          })
+          setLastShot(capture.index)
+          setAnnouncement('Shot ' + (capture.index + 1) + (capture.retakeButton ? ' replaced.' : ' captured.'))
+        } catch (failure) {
+          setCaptureError(failure.message)
+        }
         finishCapture()
       }
     }, 1000)
     return () => window.clearTimeout(timer)
-  }, [capture]) // The countdown uses the settings saved with this shot.
+  }, [capture, live]) // The countdown uses the settings saved with this shot.
 
   useEffect(() => {
     if (capturing) {
@@ -75,9 +91,10 @@ export default function BoothPage() {
       photo = candidates.find(sample => !shots.some(shot => shot.src === sample.src)) ?? candidates[0]
     }
     setAnnouncement('')
+    setCaptureError('')
     viewfinderRef.current?.scrollIntoView({ behavior: 'instant', block: 'nearest' })
-    setCapture({ index, retakeButton, remaining: camera.delay, photo: {
-      ...photo, mirrored: camera.mirrored, filter: camera.filter,
+    setCapture({ index, retakeButton, remaining: camera.delay, live, photo: {
+      ...(live ? { intensity: 100 } : photo), mirrored: camera.mirrored, filter: camera.filter,
     } })
   }
 
@@ -88,6 +105,8 @@ export default function BoothPage() {
 
   const setCamera = values => update(previous => ({ camera: { ...previous.camera, ...values } }))
   const shotStatus = complete && !capturing ? 'All shots captured' : 'Shot ' + (nextIndex + 1) + ' of ' + layout.count
+  const cameraLabel = live ? 'Live camera' : connecting ? 'Opening camera…' : 'Sample camera'
+  const videoLook = capture?.live ? capture.photo : { ...camera, intensity: 100 }
 
   return <main className="wrap flow-page booth-page" id="main" onKeyDown={event => {
     if (event.key === 'Escape' && capturing) cancelCapture()
@@ -96,11 +115,14 @@ export default function BoothPage() {
       description={layout.name + ' · ' + layout.count + (layout.count === 1 ? ' photo' : ' photos')} />
 
     <div className="booth-workspace">
-      <section className="booth-camera" aria-label="Sample camera">
+      <section className="booth-camera" aria-label="Camera and settings">
         <div ref={viewfinderRef} className="booth-viewfinder">
-          <Photo shot={preview} alt={complete && !capturing ? 'Captured photo preview' : 'Sample camera preview'} />
+          {!live && <Photo shot={preview} alt={complete && !capturing ? 'Captured photo preview' : 'Sample camera preview'} />}
+          <video ref={liveCamera.videoRef} autoPlay muted playsInline className="booth-live-video"
+            aria-label="Live camera preview" aria-hidden={!live} data-live={live}
+            style={{ filter: photoFilter(videoLook), scale: videoLook.mirrored ? '-1 1' : undefined }} />
           <div className="booth-viewfinder-meta">
-            <span>Sample camera</span>
+            <span>{cameraLabel}</span>
             <span>{shotStatus}</span>
           </div>
           {capturing && <div className="booth-countdown" aria-hidden="true">
@@ -112,8 +134,21 @@ export default function BoothPage() {
           </p>
         </div>
 
+        <div className="booth-camera-source">
+          <button type="button" className="button button-outline" disabled={capturing}
+            onClick={() => {
+              setCaptureError('')
+              if (live || connecting) liveCamera.stop()
+              else liveCamera.start()
+            }}>
+            <Camera size={17} aria-hidden="true" /> {live || connecting ? 'Use sample photos' : liveCamera.error ? 'Retry camera' : 'Enable camera'}
+          </button>
+          <p>{live ? 'Camera photos stay in this browser.' : connecting ? 'Allow camera access in your browser.' : 'Try the booth with your camera or sample photos.'}</p>
+        </div>
+        {(liveCamera.error || captureError) && <p className="booth-camera-error" role="alert">{liveCamera.error || captureError}</p>}
+
         <div className="booth-controls" aria-label="Camera settings" role="group">
-          <fieldset className="booth-timer" disabled={capturing}>
+          <fieldset className="booth-timer" disabled={cameraBusy}>
             <legend>Timer</legend>
             <div className="booth-timer-options">
               {delays.map(seconds => <label key={seconds}>
@@ -124,15 +159,17 @@ export default function BoothPage() {
             </div>
           </fieldset>
           <label className="booth-filter">Filter
-            <select value={camera.filter} disabled={capturing} onChange={event => setCamera({ filter: event.target.value })}>
+            <select value={camera.filter} disabled={cameraBusy} onChange={event => setCamera({ filter: event.target.value })}>
               {filters.map(filter => <option value={filter.id} key={filter.id}>{filter.name}</option>)}
             </select>
           </label>
           <div className="booth-camera-actions">
-            <button type="button" className="button button-outline" disabled={capturing} aria-pressed={camera.mirrored}
+            <button type="button" className="button button-outline" disabled={cameraBusy} aria-pressed={camera.mirrored}
               onClick={() => setCamera({ mirrored: !camera.mirrored })}><FlipHorizontal2 size={18} aria-hidden="true" /> Mirror</button>
-            <button type="button" className="button button-outline" disabled={capturing || complete}
-              onClick={() => setCamera({ angle: (camera.angle + 1) % samples.length })}><SwitchCamera size={18} aria-hidden="true" /> Switch pose</button>
+            <button type="button" className="button button-outline" disabled={cameraBusy || (live ? !liveCamera.canSwitch : complete)}
+              onClick={() => live ? liveCamera.switchCamera() : setCamera({ angle: (camera.angle + 1) % samples.length })}>
+              <SwitchCamera size={18} aria-hidden="true" /> {live || connecting ? 'Switch camera' : 'Switch pose'}
+            </button>
           </div>
           {complete && <p className="booth-settings-note">Timer, filter, and mirror apply to your next retake.</p>}
         </div>
@@ -150,7 +187,7 @@ export default function BoothPage() {
             const label = 'Shot ' + (index + 1)
             return <li key={index}>
               {shot
-                ? <button className="booth-thumbnail" type="button" aria-label={'Retake ' + label.toLowerCase()} disabled={capturing}
+                ? <button className="booth-thumbnail" type="button" aria-label={'Retake ' + label.toLowerCase()} disabled={cameraBusy}
                     onClick={event => startCapture(index, event.currentTarget)}>
                     <span className="booth-thumbnail-image"><Photo shot={shot} /></span>
                     <span className="booth-thumbnail-label">{label}<RotateCcw size={14} aria-hidden="true" /></span>
@@ -172,7 +209,7 @@ export default function BoothPage() {
       </div>
       {complete && !capturing
         ? <Link className="button button-primary" ref={actionRef} to="/editor">Continue to editor <ArrowRight size={17} aria-hidden="true" /></Link>
-        : <button type="button" className={'button ' + (capturing ? 'button-outline' : 'button-primary')} ref={actionRef}
+        : <button type="button" className={'button ' + (capturing ? 'button-outline' : 'button-primary')} ref={actionRef} disabled={connecting}
             onClick={capturing ? cancelCapture : () => startCapture(shots.length)}>
             {capturing ? <><X size={18} aria-hidden="true" /> Cancel countdown</>
               : <><Camera size={19} aria-hidden="true" /> Capture shot {shots.length + 1}</>}

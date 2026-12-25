@@ -6,4 +6,6 @@ React and React Router handle the home, layouts, booth, editor, and result route
 
 Uploaded images use browser object URLs. No uploads leave the browser. Route navigation preserves edits while the app is open. Starting over or reloading the page clears the session. On production hosts, configure fallback to `index.html` for client-side routes.
 
+The booth opens the camera only when the user enables it, using a video-only media stream. Camera capture requires HTTPS or localhost. The booth stops the previous stream before switching devices and releases tracks when leaving the booth or turning the camera off. At countdown completion it saves a JPEG frame to the browser session. Filters and mirroring are recorded as editable photo settings. Sample capture stays available if permission or hardware is unavailable.
+
 The six built-in sample photos are from a single contact sheet made with built-in ImageGen. The prompt requested a photorealistic six-panel Korean four-cut session featuring two adult friends, a dark teal curtain, knit outfits, and warm analog flash.

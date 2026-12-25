@@ -4,6 +4,11 @@
 .booth-camera { min-width: 0; }
 .booth-viewfinder { position: relative; overflow: hidden; aspect-ratio: 16 / 10; border-radius: 15px; background: var(--ink); }
 .booth-viewfinder .photo { object-position: center 44%; }
+.booth-live-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.booth-live-video[data-live="false"] { opacity: 0; pointer-events: none; }
+.booth-camera-source { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding-block: 9px 3px; }
+.booth-camera-source p { color: var(--muted); font-size: .83rem; }
+.booth-camera-error { padding: 8px 10px; margin-block: 5px; border-radius: 7px; background: var(--mint); color: var(--ink); font-size: .86rem; }
 .booth-viewfinder-meta { position: absolute; inset: 11px 11px auto; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px; }
 .booth-viewfinder-meta span { padding: 5px 8px; background: var(--ink); color: var(--paper); border-radius: 6px; font-size: .77rem; font-weight: 700; }
 .booth-countdown {
