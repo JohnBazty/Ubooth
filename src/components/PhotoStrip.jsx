@@ -6,12 +6,14 @@ const fontFamilies = {
   'Playfair Display': '"Playfair Display Variable", Georgia, serif',
 }
 
-export function Photo({ shot, adjustments, alt = '', className = '' }) {
+export function Photo({ shot, adjustments, alt = '', className = '', loading, fetchPriority }) {
   return <img className={'photo ' + className} src={shot.src} alt={alt} draggable="false"
+    loading={loading} decoding="async" fetchPriority={fetchPriority}
+    data-filter={shot.filter} data-intensity={shot.intensity ?? 100}
     style={{ filter: photoFilter(shot, adjustments), scale: shot.mirrored ? '-1 1' : undefined }} />
 }
 
-export default function PhotoStrip({ layout, shots, frameId, colors, text, date, stickers = [], adjustments, onStickerDown, selectedSticker }) {
+export default function PhotoStrip({ layout, shots, frameId, colors, text, date, stickers = [], adjustments, onStickerDown, selectedSticker, imageLoading, priorityFirst }) {
   const frame = frameById(frameId)
   const style = {
     '--frame': colors?.background || frame.background,
@@ -29,9 +31,14 @@ export default function PhotoStrip({ layout, shots, frameId, colors, text, date,
 
   return <div className={'strip pattern-' + frame.pattern + ' strip-' + layout.id} style={style}>
     <div className="strip-photos">
-      {shots.slice(0, layout.count).map((shot, index) => <div className="strip-window" key={index}>
-        <Photo shot={shot} adjustments={adjustments} alt={'Photo ' + (index + 1)} />
-      </div>)}
+      {shots.slice(0, layout.count).map((shot, index) => {
+        const disposable = shot.filter === 'disposable-camera'
+        return <div className="strip-window" key={index} data-film={disposable ? 'disposable' : undefined}
+          style={disposable ? { '--film-strength': (shot.intensity ?? 100) / 100 } : undefined}>
+          <Photo shot={shot} adjustments={adjustments} alt={'Photo ' + (index + 1)}
+            loading={imageLoading} fetchPriority={priorityFirst && index === 0 ? 'high' : undefined} />
+        </div>
+      })}
     </div>
     <div className="strip-footer">
       <span className="strip-ornament" aria-hidden="true">{frame.ornament}</span>

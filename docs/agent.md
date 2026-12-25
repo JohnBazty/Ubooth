@@ -1,7 +1,7 @@
 # Frontend implementation notes
 
-Use the approved Little Moments plan and app palette for UI work. Keep the full capture and upload flows usable on phones, tablets, and desktops.
+Use the approved Little Moments plan and app palette for UI work. Keep the full capture, upload, editing, export, and account flows usable on phones, tablets, and desktops.
 
-Phase 1 uses sample photography and local uploads. Verify layout counts, retakes, live editing, browser back and forward navigation, and new-session reset. Run the production build before delivery. Keep webcam and real export work in their respective roadmap phases.
+Verify layout counts, retakes, live camera/sample fallback, live editing, PNG/JPG exports, browser back/forward navigation, and new-session reset. Run `npm test` and `npm run build` before delivery.
 
 See the root `AGENTS.md` for the hosted Supabase workflow.

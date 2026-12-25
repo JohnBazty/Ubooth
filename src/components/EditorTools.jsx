@@ -51,11 +51,11 @@ export default function EditorTools({ tab, session, update, shotIndex, setShotIn
     <div className="tool-grid">
       {frames.filter(item => category === 'All' || item.category === category).map(item => {
         const compatible = !item.layouts || item.layouts.includes(session.layoutId)
-        return <button className="tool-tile" key={item.id} aria-pressed={session.frameId === item.id} disabled={!compatible}
+        return <button type="button" className="tool-tile" key={item.id} aria-pressed={session.frameId === item.id} disabled={!compatible}
           title={compatible ? item.name : 'Available for vertical strip layouts'}
           onClick={() => update(previous => ({ frameId: item.id, colors: { ...previous.colors, background: '' } }))}>
           <span className="frame-thumb" aria-hidden="true"><PhotoStrip layout={miniature} shots={samples} frameId={item.id} />
-            {session.frameId === item.id && <span className="tile-check"><Check size={13} /></span>}
+            {session.frameId === item.id && <span className="tile-check"><Check size={13} aria-hidden="true" /></span>}
           </span>
           <span>{item.name}{!compatible && <small className="tool-tile-note">Vertical strips only</small>}</span>
         </button>
@@ -78,13 +78,13 @@ export default function EditorTools({ tab, session, update, shotIndex, setShotIn
     </fieldset>
     {filterIsMixed && <p className="muted tool-note">These shots use different filters. Choose a preset to match them.</p>}
     <Slider label="Intensity" min={0} max={100} value={activeShot.intensity} unit="%" change={intensity => setShot({ intensity })} />
-    <button className="button button-outline editor-reset" onClick={() => setShot({ filter: 'original', intensity: 100 })}>
+    <button type="button" className="button button-outline editor-reset" onClick={() => setShot({ filter: 'original', intensity: 100 })}>
       <RotateCcw size={15} aria-hidden="true" /> Reset filter
     </button>
     <div className="tool-grid filter-grid">
       {filters.map(filter => {
         const selected = !filterIsMixed && activeShot.filter === filter.id
-        return <button key={filter.id} className="tool-tile" aria-pressed={selected} onClick={() => setShot({ filter: filter.id })}>
+        return <button type="button" key={filter.id} className="tool-tile" aria-pressed={selected} onClick={() => setShot({ filter: filter.id })}>
           <span className="filter-thumb">
             <Photo shot={{ ...samples[0], filter: filter.id }} />
             {selected && <span className="tile-check"><Check size={13} aria-hidden="true" /></span>}
@@ -101,7 +101,7 @@ export default function EditorTools({ tab, session, update, shotIndex, setShotIn
     <div className="swatches" role="group" aria-label="Frame presets">
       {palette.map(([name, color]) => {
         const selected = (session.colors.background || frame.background) === color
-        return <button key={color} aria-label={name + ' frame color'} title={name} aria-pressed={selected}
+        return <button type="button" key={color} aria-label={name + ' frame color'} title={name} aria-pressed={selected}
           style={{ background: color }} onClick={() => setColor('background', color)}>
           {selected && <span className="tile-check"><Check size={13} aria-hidden="true" /></span>}
         </button>
@@ -112,13 +112,13 @@ export default function EditorTools({ tab, session, update, shotIndex, setShotIn
         colors: { ...previous.colors, border: event.target.value },
         adjustments: { ...previous.adjustments, border: previous.adjustments.border || 2 },
       }))} /></label>
-    <button className="button button-outline" onClick={() => setColor('background', '')}>Use frame background</button>
+    <button type="button" className="button button-outline" onClick={() => setColor('background', '')}>Use frame background</button>
   </>
 
   if (tab === 'Stickers') return <>
     <p className="editor-current">Tap a sticker to add it, then drag it or adjust its position below.</p>
     <div className="sticker-picker" role="group" aria-label="Add sticker">
-      {stickers.map(([symbol, name]) => <button key={name} aria-label={'Add ' + name} title={name} onClick={() => addSticker(symbol, name)}>{symbol}</button>)}
+      {stickers.map(([symbol, name]) => <button type="button" key={name} aria-label={'Add ' + name} title={name} onClick={() => addSticker(symbol, name)}>{symbol}</button>)}
     </div>
     {session.stickers.length > 0 && <label className="field">Sticker
       <select value={activeSticker?.id ?? ''} onChange={event => setSelectedId(event.target.value)}>
@@ -130,7 +130,7 @@ export default function EditorTools({ tab, session, update, shotIndex, setShotIn
       <Slider label="Rotation" min={-180} max={180} value={activeSticker.rotation} change={rotation => setSticker({ rotation })} unit="°" />
       <Slider label="Horizontal position" min={4} max={96} value={activeSticker.x} change={x => setSticker({ x })} unit="%" />
       <Slider label="Vertical position" min={4} max={96} value={activeSticker.y} change={y => setSticker({ y })} unit="%" />
-      <button className="button button-outline" onClick={() => {
+      <button type="button" className="button button-outline" onClick={() => {
         update(previous => ({ stickers: previous.stickers.filter(sticker => sticker.id !== selectedId) }))
         setSelectedId(null)
       }}>Remove sticker</button>
@@ -152,6 +152,6 @@ export default function EditorTools({ tab, session, update, shotIndex, setShotIn
     {adjustments.map(([key, label, min, max]) => <Slider key={key} label={label} min={min} max={max}
       value={session.adjustments[key]} unit={['spacing', 'border'].includes(key) ? 'px' : '%'}
       change={value => update(previous => ({ adjustments: { ...previous.adjustments, [key]: value } }))} />)}
-    <button className="button button-outline" onClick={() => update({ adjustments: defaultAdjustments })}>Reset adjustments</button>
+    <button type="button" className="button button-outline" onClick={() => update({ adjustments: defaultAdjustments })}>Reset adjustments</button>
   </>
 }

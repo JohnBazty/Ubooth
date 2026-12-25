@@ -1,4 +1,4 @@
-import { ArrowRight, Check } from 'lucide-react'
+import { ArrowRight, Camera, Check } from 'lucide-react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useSession } from '../context/PhotoBoothContext'
 import { layouts, layoutById } from '../data/layouts'
@@ -7,7 +7,7 @@ import UploadButton from '../components/UploadButton'
 import FlowHeader from '../components/FlowHeader'
 
 export default function LayoutPage() {
-  const { session, chooseLayout } = useSession()
+  const { session, chooseLayout, reset } = useSession()
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const featuredFrame = frames.find(frame => frame.id === params.get('frame'))
@@ -23,6 +23,9 @@ export default function LayoutPage() {
       <div className="upload-thumbs">{session.uploads.map((photo, index) => <img key={photo.src} src={photo.src} alt={'Upload ' + (index + 1)} />)}</div>
       <span>{session.uploads.length} {session.uploads.length === 1 ? 'photo' : 'photos'} uploaded</span>
       <UploadButton label="Replace photos" />
+      <button type="button" className="button button-outline" onClick={reset}>
+        <Camera size={17} aria-hidden="true" /> Use camera instead
+      </button>
     </div>}
     <div className="layout-grid" role="group" aria-label="Photo layout">
       {layouts.map(layout => {
@@ -35,7 +38,7 @@ export default function LayoutPage() {
               {Array.from({ length: layout.count }, (_, i) => <span key={i} />)}
             </span>
           </span>
-          <span className="layout-name">{layout.name}{active && <Check size={17} />}</span>
+          <span className="layout-name">{layout.name}{active && <Check size={17} aria-hidden="true" />}</span>
           <span className="muted">{layout.count} {layout.count === 1 ? 'photo' : 'photos'}</span>
         </button>
       })}
@@ -45,7 +48,9 @@ export default function LayoutPage() {
         ? selected.name + (upload && selected.count < session.uploads.length ? ' · Uses the first ' + selected.count + (selected.count === 1 ? ' photo' : ' photos') : '') +
           (!fitsFrame(selected) ? ' · Starts with Classic White' : '')
         : featuredFrame?.layouts ? featuredFrame.name + ' fits the vertical strip layouts' : 'Select a layout to continue'}</p>
-      <button className="button button-primary" disabled={!selected} onClick={() => navigate(upload ? '/editor' : '/booth')}>Continue <ArrowRight size={18} /></button>
+      <button type="button" className="button button-primary" disabled={!selected} onClick={() => navigate(upload ? '/editor' : '/booth')}>
+        Continue <ArrowRight size={18} aria-hidden="true" />
+      </button>
     </div>
   </main>
 }

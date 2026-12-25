@@ -145,7 +145,7 @@ export default function BoothPage() {
           </button>
           <p>{live ? 'Camera photos stay in this browser.' : connecting ? 'Allow camera access in your browser.' : 'Try the booth with your camera or sample photos.'}</p>
         </div>
-        {(liveCamera.error || captureError) && <p className="booth-camera-error" role="alert">{liveCamera.error || captureError}</p>}
+        <p className="booth-camera-error" role="alert" hidden={!(liveCamera.error || captureError)}>{liveCamera.error || captureError}</p>
 
         <div className="booth-controls" aria-label="Camera settings" role="group">
           <fieldset className="booth-timer" disabled={cameraBusy}>

@@ -11,6 +11,46 @@ function roundedPath(ctx, { x, y, width, height }, radius) {
   ctx.roundRect(x, y, width, height, Math.max(0, radius))
 }
 
+function drawDisposableFilm(ctx, width, height, strength) {
+  if (!strength) return
+  ctx.save()
+  // Soft warm-flash center lift + dark edge vignette matching CSS preview.
+  const cx = width / 2
+  const cy = height / 2
+  const radius = Math.hypot(cx, cy)
+  const vignette = ctx.createRadialGradient(cx, cy, radius * 0.32, cx, cy, radius)
+  vignette.addColorStop(0, 'rgba(255, 245, 224, ' + (0.06 * strength).toFixed(3) + ')')
+  vignette.addColorStop(0.68, 'rgba(23, 43, 54, ' + (0.08 * strength).toFixed(3) + ')')
+  vignette.addColorStop(1, 'rgba(18, 22, 24, ' + (0.42 * strength).toFixed(3) + ')')
+  ctx.fillStyle = vignette
+  ctx.fillRect(0, 0, width, height)
+
+  // Subtle deterministic film grain pattern (no randomness flicker between exports).
+  const grain = document.createElement('canvas')
+  grain.width = grain.height = 64
+  const gctx = grain.getContext('2d')
+  if (gctx) {
+    const img = gctx.createImageData(64, 64)
+    let seed = 1337
+    for (let i = 0; i < img.data.length; i += 4) {
+      seed = (seed * 1664525 + 1013904223) >>> 0
+      const shade = seed >>> 24
+      img.data[i] = shade
+      img.data[i + 1] = shade
+      img.data[i + 2] = shade
+      img.data[i + 3] = Math.round(22 * strength)
+    }
+    gctx.putImageData(img, 0, 0)
+    const pattern = ctx.createPattern(grain, 'repeat')
+    if (pattern) {
+      ctx.globalCompositeOperation = 'overlay'
+      ctx.fillStyle = pattern
+      ctx.fillRect(0, 0, width, height)
+    }
+  }
+  ctx.restore()
+}
+
 function drawPhoto(ctx, image, origin, scale) {
   const window = image.parentElement
   const border = getComputedStyle(window)
@@ -46,6 +86,7 @@ function drawPhoto(ctx, image, origin, scale) {
   if ('filter' in ctx) {
     ctx.filter = style.filter
     ctx.drawImage(image, cropX, cropY, cropWidth, cropHeight, 0, 0, inner.width, inner.height)
+    ctx.filter = 'none'
   } else {
     const tile = document.createElement('canvas')
     tile.width = Math.max(1, Math.round(inner.width * scale))
@@ -55,6 +96,11 @@ function drawPhoto(ctx, image, origin, scale) {
     applyPhotoFilters(pixels, tile.width, tile.height, style.filter)
     ctx.drawImage(tile, 0, 0, inner.width, inner.height)
     tile.width = tile.height = 1
+  }
+
+  if (image.dataset.filter === 'disposable-camera') {
+    const strength = Math.max(0, Math.min(1, Number(image.dataset.intensity ?? 100) / 100))
+    drawDisposableFilm(ctx, inner.width, inner.height, strength)
   }
   ctx.restore()
 }
@@ -92,10 +138,12 @@ function drawFooterText(ctx, element, origin) {
     const { x, y, width, height } = boxWithin(range.getBoundingClientRect(), origin)
     if (!width) continue
     const line = lines.at(-1)
-    if (line && line.y === y) {
+    if (line && Math.abs(line.y - y) < 2) {
       line.text += character
       line.left = Math.min(line.left, x)
       line.right = Math.max(line.right, x + width)
+      line.y = Math.min(line.y, y)
+      line.height = Math.max(line.height, height)
     } else {
       lines.push({ text: character, left: x, right: x + width, y, height })
     }

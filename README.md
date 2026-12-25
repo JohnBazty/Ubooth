@@ -12,7 +12,7 @@ npm run build
 
 For sign-in and saved strips, copy `.env.example` to `.env.local` and set your Supabase publishable key. Restart Vite after changing the environment. Use those same environment variables when deploying the app.
 
-See the [roadmap](docs/project-roadmap.md) and [frontend architecture](docs/frontend-architecture.md) for implementation details.
+See the [roadmap](docs/project-roadmap.md), [frontend architecture](docs/frontend-architecture.md), and [launch guide](docs/launch.md).
 
 ## Database
 

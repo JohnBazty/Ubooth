@@ -1,7 +1,6 @@
 import { ArrowDown, ArrowRight, Camera, Images, Sparkles, WandSparkles } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, useReducedMotion } from 'framer-motion'
 import PhotoStrip, { Photo } from '../components/PhotoStrip'
 import UploadButton from '../components/UploadButton'
 import { filters } from '../data/filters'
@@ -30,7 +29,7 @@ function FilmPreview() {
       </div>
     </div>
     <figure className="film-photo">
-      <Photo shot={{ ...samples[2], filter: look.id }} alt="Two friends making a heart with their hands" />
+      <Photo shot={{ ...samples[2], filter: look.id }} alt="Two friends making a heart with their hands" loading="lazy" />
       <figcaption aria-live="polite">{look.name}</figcaption>
     </figure>
   </section>
@@ -38,30 +37,29 @@ function FilmPreview() {
 
 export default function HomePage() {
   const { reset } = useSession()
-  const reduced = useReducedMotion()
   return <main id="main" className="landing">
     <section className="hero wrap" aria-labelledby="home-title">
       <div className="hero-copy">
         <h1 id="home-title">Little moments,<br /><em>lasting memories.</em></h1>
         <p className="hero-description">A cozy online photobooth for silly faces, good friends, and the moments in between.</p>
         <div className="actions hero-actions">
-          <Link to="/layouts" className="button button-primary" onClick={reset}><Camera size={19} /> Start Photobooth <ArrowRight size={17} /></Link>
+          <Link to="/layouts" className="button button-primary" onClick={reset}><Camera size={19} aria-hidden="true" /> Start Photobooth <ArrowRight size={17} aria-hidden="true" /></Link>
           <UploadButton startNew />
         </div>
-        <Link className="text-link hero-link" to="/#how-it-works"><ArrowDown size={16} /> How it works</Link>
+        <Link className="text-link hero-link" to="/#how-it-works"><ArrowDown size={16} aria-hidden="true" /> How it works</Link>
       </div>
-      <motion.figure className="hero-art" initial={reduced ? false : { y: 8 }} animate={{ y: 0 }} transition={{ duration: .36, ease: 'easeOut' }}>
+      <figure className="hero-art">
         <div className="hero-prints" aria-hidden="true">
           <div className="hero-strip hero-strip-back">
             <PhotoStrip layout={layoutById('triple')} shots={[samples[4], samples[2], samples[5]]} frameId="blue-checkered" />
           </div>
           <div className="hero-strip hero-strip-front">
-            <PhotoStrip layout={layoutById('four')} shots={samples} frameId="classic-white" text={{ title: 'little moments.', size: 12 }} />
+            <PhotoStrip layout={layoutById('four')} shots={samples} frameId="classic-white" text={{ title: 'little moments.', size: 12 }} priorityFirst />
           </div>
           <Sparkles className="art-stars" size={44} strokeWidth={1.35} />
         </div>
         <figcaption className="art-label">Classic four-cut · Sample session</figcaption>
-      </motion.figure>
+      </figure>
     </section>
 
     <section className="how-section" id="how-it-works" aria-labelledby="how-title">
@@ -86,7 +84,7 @@ export default function HomePage() {
           const frame = frameById(id)
           return <Link to={'/layouts?frame=' + id} className="feature-card" key={id} onClick={reset}>
             <div className="feature-art" aria-hidden="true">
-              <PhotoStrip layout={layoutById('duo')} shots={[samples[index], samples[index + 2]]} frameId={id} />
+              <PhotoStrip layout={layoutById('duo')} shots={[samples[index], samples[index + 2]]} frameId={id} imageLoading="lazy" />
             </div>
             <div className="feature-label">
               <span><strong>{frame.name}</strong><small>{frame.category}</small></span>

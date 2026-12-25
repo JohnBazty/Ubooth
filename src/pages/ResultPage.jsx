@@ -23,8 +23,8 @@ export default function ResultPage() {
         <StripExports previewRef={previewRef} frameId={session.frameId} layout={layout} />
         <div className="actions result-session-actions">
           <SaveStrip session={session} />
-          <Link to="/editor" className="button button-outline"><ArrowLeft size={16} /> Edit again</Link>
-          <Link to="/layouts" className="button button-outline" onClick={reset}><Plus size={18} /> Start new session</Link>
+          <Link to="/editor" className="button button-outline"><ArrowLeft size={16} aria-hidden="true" /> Edit again</Link>
+          <Link to="/layouts" className="button button-outline" onClick={reset}><Plus size={18} aria-hidden="true" /> Start new session</Link>
         </div>
       </div>
     </div>

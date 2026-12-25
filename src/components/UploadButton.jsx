@@ -24,9 +24,9 @@ export default function UploadButton({ label = 'Upload photos', startNew = false
 
   return <div className="upload-control">
     <button className="button button-outline" type="button" disabled={busy} onClick={() => input.current.click()}>
-      <Upload size={17} /> {busy ? 'Opening photos…' : label}
+      <Upload size={17} aria-hidden="true" /> {busy ? 'Opening photos…' : label}
     </button>
     <input ref={input} type="file" accept="image/*" multiple hidden onChange={handleChange} aria-label={label} />
-    {error && <p className="error" role="alert">{error}</p>}
+    <p className="error" role="alert" hidden={!error}>{error}</p>
   </div>
 }

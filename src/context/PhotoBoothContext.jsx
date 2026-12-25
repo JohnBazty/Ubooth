@@ -3,12 +3,13 @@ import { defaultAdjustments } from '../data/filters'
 import { layoutById } from '../data/layouts'
 import { frameById } from '../data/frames'
 
+const stripDateFormatter = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
 const SessionContext = createContext(null)
 const freshSession = () => ({
   layoutId: null, mode: 'booth', uploads: [], shots: [], frameId: 'classic-white',
   colors: { background: '', border: '#172b36' }, stickers: [], adjustments: defaultAdjustments,
   text: { title: 'little moments.', message: '', date: false, font: 'DM Sans', size: 13, color: '' },
-  date: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }),
+  date: stripDateFormatter.format(new Date()),
   camera: { delay: 3, mirrored: false, angle: 0, filter: 'original' },
 })
 

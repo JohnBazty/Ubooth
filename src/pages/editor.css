@@ -71,11 +71,13 @@
   .editor-grid { grid-template-columns: minmax(0, 1fr); gap: 9px; }
   .editor-preview { position: static; }
   .editor-preview-bar { margin-block-end: 4px; }
-  .editor-preview .editor-stage { min-height: 120px; max-height: min(33svh, 246px); padding: 6px; }
-  .editor-preview .editor-stage .strip { width: min(100%, 123px); zoom: .59; }
-  .editor-preview .editor-stage :is(.strip-square, .strip-six) { width: min(100%, 220px); }
-  .editor-preview .editor-stage :is(.strip-single, .strip-instant) { width: min(100%, 154px); }
-  .editor-stage button.placed-sticker { min-width: 38px; min-height: 38px; }
+  .editor-preview .editor-stage { min-height: 120px; max-height: min(35svh, 260px); padding: 8px; }
+  .editor-preview .editor-stage .strip { width: min(100%, 108px); padding: 6px; }
+  .editor-preview .editor-stage :is(.strip-square, .strip-six) { width: min(100%, 184px); }
+  .editor-preview .editor-stage :is(.strip-single, .strip-instant) { width: min(100%, 134px); }
+  .editor-preview .editor-stage .strip-title { font-size: max(10px, calc(var(--strip-text-size) * 0.72)); }
+  .editor-preview .editor-stage .strip-footer small { font-size: .58rem; }
+  .editor-stage button.placed-sticker { min-width: 32px; min-height: 32px; }
   .editor-tabs .tab { min-height: 52px; flex-direction: column; gap: 3px; }
   .editor-tools { padding: 8px; }
   .editor-page .editor-finish { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
@@ -85,7 +87,7 @@
   .editor-tabs .tab { font-size: .74rem; }
 }
 @media (max-width: 700px) and (max-height: 660px) {
-  .editor-preview .editor-stage .strip { zoom: .54; }
+  .editor-preview .editor-stage .strip { width: min(100%, 96px); }
 }
 @media (max-width: 700px) and (min-height: 620px) {
   .editor-preview { position: sticky; top: 0; z-index: 2; padding-block: 4px; }

@@ -7,7 +7,7 @@ export default function FlowHeader({ step, upload, back, backLabel, title, descr
 
   return <header className="flow-header">
     <div className="flow-meta">
-      {back && <Link className="text-link flow-back" to={back}><ArrowLeft size={17} /> {backLabel}</Link>}
+      {back && <Link className="text-link flow-back" to={back}><ArrowLeft size={17} aria-hidden="true" /> {backLabel}</Link>}
       <ol className="flow-steps" aria-label="Photobooth progress">
         {steps.map((name, index) => <li key={name} aria-current={index === current ? 'step' : undefined}
           className={index < current ? 'step-complete' : undefined}>

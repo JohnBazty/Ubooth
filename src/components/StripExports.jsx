@@ -73,16 +73,16 @@ export default function StripExports({ previewRef, frameId, layout }) {
         <a className="button button-primary" href={files.png} download={filename + '.png'}><Download size={16} aria-hidden="true" /> Download PNG</a>
         <a className="button button-outline" href={files.jpg} download={filename + '.jpg'}><Download size={16} aria-hidden="true" /> Download JPG</a>
       </> : <>
-        <button className="button button-primary" disabled><Download size={16} aria-hidden="true" /> Download PNG</button>
-        <button className="button button-outline" disabled><Download size={16} aria-hidden="true" /> Download JPG</button>
+        <button type="button" className="button button-primary" disabled><Download size={16} aria-hidden="true" /> Download PNG</button>
+        <button type="button" className="button button-outline" disabled><Download size={16} aria-hidden="true" /> Download JPG</button>
       </>}
       <button className="button button-outline" type="button" disabled={!files} onClick={() => window.print()}>
         <Printer size={16} aria-hidden="true" /> Print
       </button>
     </div>
-    {!files && !error && <p role="status">Preparing your photo strip…</p>}
-    {error && <><p className="error" role="alert">The strip could not be prepared. Try again.</p>
-      <button type="button" className="button button-outline" onClick={() => setRetry(value => value + 1)}>Retry export</button></>}
+    <p role="status" hidden={Boolean(files || error)}>Preparing your photo strip…</p>
+    <p className="error" role="alert" hidden={!error}>The strip could not be prepared. Try again.</p>
+    {error && <button type="button" className="button button-outline" onClick={() => setRetry(value => value + 1)}>Retry export</button>}
     {files && createPortal(
       <section className="strip-print-sheet" aria-label="Printable photo strip">
         <img src={files.png} alt="Finished photo strip" style={{ '--print-width': printWidth }} />

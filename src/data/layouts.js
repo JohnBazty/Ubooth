@@ -9,7 +9,7 @@ export const layouts = [
 ]
 export const layoutById = id => layouts.find(layout => layout.id === id)
 export const samples = Array.from({ length: 6 }, (_, i) => ({
-  src: import.meta.env.BASE_URL + 'photos/shot-' + (i + 1) + '.jpg',
+  src: (import.meta.env?.BASE_URL ?? '/') + 'photos/shot-' + (i + 1) + '.jpg',
   filter: 'original',
   intensity: 100,
   mirrored: false,

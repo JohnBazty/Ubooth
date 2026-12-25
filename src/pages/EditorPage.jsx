@@ -76,7 +76,7 @@ export default function EditorPage() {
             onClick={() => setPreviewVisible(visible => !visible)}>{previewVisible ? 'Hide preview' : 'Show preview'}</button>
         </div>
         <div id="editor-live-strip" hidden={!previewVisible}>
-          <div className="preview-stage editor-stage"
+          <div className="preview-stage editor-stage" tabIndex={0} role="region" aria-label="Live strip preview"
             onPointerMove={moveSticker} onLostPointerCapture={() => { drag.current = null }}>
             <PhotoStrip {...session} layout={layout} onStickerDown={startDrag} selectedSticker={tab === 'Stickers' ? selectedId : null} />
           </div>
@@ -86,7 +86,7 @@ export default function EditorPage() {
         <div className="editor-tabs" role="tablist" aria-label="Editor tools">
           {tabs.map((item, index) => {
             const Icon = tabIcons[item]
-            return <button className="tab" role="tab" id={'tab-' + item} aria-controls="editor-tabpanel"
+            return <button type="button" className="tab" role="tab" id={'tab-' + item} aria-controls="editor-tabpanel"
               key={item} tabIndex={item === tab ? 0 : -1} aria-selected={item === tab}
               ref={element => { tabButtons.current[item] = element }}
               onClick={() => setTab(item)} onKeyDown={event => navigateTabs(event, index)}>
@@ -100,8 +100,8 @@ export default function EditorPage() {
       </section>
     </div>
     <div className="flow-actions sticky-actions editor-finish">
-      <button className="button button-outline" type="button" onClick={() => fullPreview.current.showModal()}><Eye size={17} /> View full strip</button>
-      <Link className="button button-primary" to="/result">Finish editing <ArrowRight size={18} /></Link>
+      <button className="button button-outline" type="button" onClick={() => fullPreview.current.showModal()}><Eye size={17} aria-hidden="true" /> View full strip</button>
+      <Link className="button button-primary" to="/result">Finish editing <ArrowRight size={18} aria-hidden="true" /></Link>
     </div>
     <dialog className="editor-full-preview" ref={fullPreview} aria-labelledby="editor-full-preview-title">
       <div className="editor-preview-bar">
