@@ -279,7 +279,7 @@ export default function BoothPage() {
         <span>{filledCount} / {layout.count}</span>
       </div>
       <p>{filledCount ? 'Tap an uploaded photo to align or zoom it, or tap camera shots to retake.' : 'Open your camera or upload photos to fill your strip.'}</p>
-      <ol className="booth-contact-sheet">
+      <ol className="booth-contact-sheet" data-count={layout.count} style={{ '--slot-ratio': layout.ratio }}>
         {Array.from({ length: layout.count }, (_, index) => {
           const shot = shots[index]
           const label = 'Shot ' + (index + 1)
@@ -290,7 +290,12 @@ export default function BoothPage() {
                     <button type="button" className="booth-thumb-main" aria-label={'Align or zoom ' + label.toLowerCase()}
                       onClick={() => openAlignForShot(index)}>
                       <span className="booth-thumbnail-image"><Photo shot={shot} /></span>
-                      <span className="booth-thumbnail-label">{label}<span className="booth-align-tag"><Crop size={12} aria-hidden="true" /> Align</span></span>
+                      <span className="booth-thumbnail-label">{label}</span>
+                    </button>
+                    <button type="button" className="button button-outline booth-align-btn"
+                      aria-label={'Align and zoom ' + label.toLowerCase()}
+                      onClick={() => openAlignForShot(index)}>
+                      <Crop size={15} strokeWidth={2} aria-hidden="true" /> Align &amp; zoom
                     </button>
                   </div>
                 : <button className="booth-thumbnail" type="button" aria-label={'Retake ' + label.toLowerCase()}
@@ -300,7 +305,7 @@ export default function BoothPage() {
                   </button>
               : <button className="booth-thumbnail booth-thumbnail-empty" type="button" data-next={index === activeSlot}
                   aria-label={'Take ' + label.toLowerCase()} onClick={() => openCamera(index)}>
-                  <span className="booth-thumbnail-image"><Camera size={22} strokeWidth={1.75} aria-hidden="true" /></span>
+                  <span className="booth-thumbnail-image"><Camera size={24} strokeWidth={1.75} aria-hidden="true" /></span>
                   <span className="booth-thumbnail-label">{label}</span>
                 </button>}
           </li>
