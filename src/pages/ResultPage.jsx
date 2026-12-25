@@ -74,12 +74,15 @@ export default function ResultPage() {
                 }} />
             </label>
           </div>
-          {hasBackdrop && <div className="backdrop-formats" role="group" aria-label="Background size format">
+          <div className="backdrop-formats" role="group" aria-label="Background size format">
             {backdropFormats.map(item => {
               const Icon = formatIcons[item.id]
               return <button key={item.id} type="button" className="backdrop-format-btn"
-                aria-pressed={format === item.id}
-                onClick={() => setFormat(item.id)}>
+                aria-pressed={hasBackdrop && format === item.id}
+                onClick={() => {
+                  setFormat(item.id)
+                  if (!hasBackdrop) setBackdropId('warm-cream')
+                }}>
                 <Icon size={15} strokeWidth={1.9} aria-hidden="true" />
                 <span>
                   <strong>{item.label}</strong>
@@ -87,7 +90,7 @@ export default function ResultPage() {
                 </span>
               </button>
             })}
-          </div>}
+          </div>
         </section>
 
         <StripExports previewRef={previewRef} frameId={session.frameId} layout={layout} backdrop={backdrop} format={format} />
