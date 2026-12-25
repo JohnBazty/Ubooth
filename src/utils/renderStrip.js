@@ -66,10 +66,11 @@ function drawPhoto(ctx, image, origin, scale) {
   }
   if (!inner.width || !inner.height) return
 
-  // Match object-fit: cover and the image's object-position before applying mirroring.
+  // Match object-fit: cover, object-position, and zoom before applying mirroring.
+  const zoom = Math.max(1, Number(image.dataset.zoom ?? 1))
   const ratio = Math.max(inner.width / image.naturalWidth, inner.height / image.naturalHeight)
-  const cropWidth = inner.width / ratio
-  const cropHeight = inner.height / ratio
+  const cropWidth = inner.width / ratio / zoom
+  const cropHeight = inner.height / ratio / zoom
   const [left, top] = style.objectPosition.split(' ').map(position => parseFloat(position) / 100)
   const cropX = (image.naturalWidth - cropWidth) * left
   const cropY = (image.naturalHeight - cropHeight) * top

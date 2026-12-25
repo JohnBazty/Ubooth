@@ -86,6 +86,7 @@ export async function savePhotoSession(userId, draftId, session) {
         mirrored: shot.mirrored,
         posX: shot.posX ?? 50,
         posY: shot.posY ?? 46,
+        zoom: shot.zoom ?? 1,
       })
     }
   } catch (error) {

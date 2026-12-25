@@ -7,13 +7,18 @@ const fontFamilies = {
 }
 
 export function Photo({ shot, adjustments, alt = '', className = '', loading, fetchPriority }) {
+  const zoom = Math.max(1, Number(shot.zoom ?? 1))
+  const posX = shot.posX ?? 50
+  const posY = shot.posY ?? 46
+  const scaleX = (shot.mirrored ? -1 : 1) * zoom
   return <img className={'photo ' + className} src={shot.src} alt={alt} draggable="false"
     loading={loading} decoding="async" fetchPriority={fetchPriority}
-    data-filter={shot.filter} data-intensity={shot.intensity ?? 100}
+    data-filter={shot.filter} data-intensity={shot.intensity ?? 100} data-zoom={zoom}
     style={{
       filter: photoFilter(shot, adjustments),
-      scale: shot.mirrored ? '-1 1' : undefined,
-      objectPosition: (shot.posX ?? 50) + '% ' + (shot.posY ?? 46) + '%',
+      scale: scaleX !== 1 || zoom !== 1 ? scaleX + ' ' + zoom : undefined,
+      transformOrigin: posX + '% ' + posY + '%',
+      objectPosition: posX + '% ' + posY + '%',
     }} />
 }
 

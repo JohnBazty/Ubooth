@@ -220,9 +220,11 @@ export default function EditorTools({ tab, session, update, shotIndex, setShotIn
         </button>)}
       </div>}
     </fieldset>
+    <Slider label="Photo zoom" min={100} max={220} value={Math.round((alignShot?.zoom ?? 1) * 100)} unit="%"
+      change={value => setAlignedShot({ zoom: Number((value / 100).toFixed(2)) })} />
     <Slider label="Horizontal align" min={0} max={100} value={alignShot?.posX ?? 50} unit="%" change={posX => setAlignedShot({ posX })} />
     <Slider label="Vertical align" min={0} max={100} value={alignShot?.posY ?? 46} unit="%" change={posY => setAlignedShot({ posY })} />
-    <button type="button" className="button button-outline editor-reset" onClick={() => setAlignedShot({ posX: 50, posY: 46 })}>
+    <button type="button" className="button button-outline editor-reset" onClick={() => setAlignedShot({ posX: 50, posY: 46, zoom: 1 })}>
       <RotateCcw size={15} aria-hidden="true" /> Center photo
     </button>
 
