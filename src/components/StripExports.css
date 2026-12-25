@@ -24,21 +24,26 @@
 .result-backdrop-mat.format-landscape {
   width: min(100%, 420px);
   aspect-ratio: 16 / 9;
-  padding: 14px 24px;
+  padding: 10px 16px;
+  container-type: size;
 }
 .result-backdrop-mat.format-landscape .strip {
-  width: min(100%, 72px);
-  padding: 4px;
+  width: min(26cqh, 62px);
+  padding: 3px;
+  --photo-gap: 3px !important;
 }
-.result-backdrop-mat.format-landscape .strip-title { font-size: 7px; }
-.result-backdrop-mat.format-landscape .strip-footer small { font-size: 5.5px; }
+.result-backdrop-mat.format-landscape .strip-duo { width: min(48cqh, 112px); }
+.result-backdrop-mat.format-landscape .strip-three { width: min(34cqh, 80px); }
+.result-backdrop-mat.format-landscape .strip-title { font-size: 6px; }
+.result-backdrop-mat.format-landscape .strip-footer { padding: 3px 2px 1px; }
+.result-backdrop-mat.format-landscape .strip-footer small { font-size: 5px; }
 .result-backdrop-mat.format-landscape :is(.strip-square, .strip-six) {
-  width: min(100%, 168px);
-  padding: 6px;
+  width: min(64cqh, 152px);
+  padding: 5px;
 }
 .result-backdrop-mat.format-landscape :is(.strip-single, .strip-instant) {
-  width: min(100%, 138px);
-  padding: 6px;
+  width: min(58cqh, 136px);
+  padding: 5px;
 }
 .result-backdrop-mat .strip {
   box-shadow: 0 14px 28px -8px #1020294d;
