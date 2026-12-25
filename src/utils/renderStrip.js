@@ -178,13 +178,57 @@ function paintBackdrop(ctx, backdrop, width, height) {
     ctx.fillRect(0, 0, width, height)
     return
   }
-  if (backdrop.type === 'gradient' && Array.isArray(backdrop.colors) && backdrop.colors.length >= 2) {
+  if ((backdrop.type === 'gradient' || backdrop.colors?.length >= 2) && Array.isArray(backdrop.colors)) {
     const gradient = ctx.createLinearGradient(0, 0, width * 0.85, height)
     gradient.addColorStop(0, backdrop.colors[0])
     gradient.addColorStop(1, backdrop.colors[1])
     ctx.fillStyle = gradient
     ctx.fillRect(0, 0, width, height)
+  } else if (backdrop.base) {
+    ctx.fillStyle = backdrop.base
+    ctx.fillRect(0, 0, width, height)
   }
+
+  if (backdrop.type !== 'pattern') return
+  ctx.save()
+  if (backdrop.pattern === 'grid') {
+    ctx.strokeStyle = backdrop.accent
+    ctx.lineWidth = 1
+    for (let x = 0; x <= width; x += 20) {
+      ctx.beginPath(); ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, height); ctx.stroke()
+    }
+    for (let y = 0; y <= height; y += 20) {
+      ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(width, y + 0.5); ctx.stroke()
+    }
+  } else if (backdrop.pattern === 'gingham') {
+    ctx.fillStyle = backdrop.accent
+    ctx.globalAlpha = 0.4
+    for (let x = 0; x < width; x += 24) ctx.fillRect(x, 0, 12, height)
+    for (let y = 0; y < height; y += 24) ctx.fillRect(0, y, width, 12)
+  } else if (backdrop.pattern === 'dots') {
+    ctx.fillStyle = backdrop.accent
+    for (let y = 9; y < height; y += 18) {
+      for (let x = 9; x < width; x += 18) {
+        ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI * 2); ctx.fill()
+      }
+    }
+  } else if (backdrop.pattern === 'sparkles') {
+    ctx.fillStyle = backdrop.accent
+    ctx.globalAlpha = 0.82
+    for (let y = 12; y < height; y += 34) {
+      for (let x = 12; x < width; x += 34) {
+        ctx.beginPath(); ctx.arc(x, y, 1.5, 0, Math.PI * 2); ctx.fill()
+      }
+    }
+    ctx.fillStyle = '#ffffff'
+    ctx.globalAlpha = 0.52
+    for (let y = 24; y < height; y += 22) {
+      for (let x = 22; x < width; x += 22) {
+        ctx.beginPath(); ctx.arc(x, y, 1.0, 0, Math.PI * 2); ctx.fill()
+      }
+    }
+  }
+  ctx.restore()
 }
 
 export async function renderStrip(strip, frameId, backdrop = null) {

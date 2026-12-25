@@ -3,7 +3,7 @@ import { useRef, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { useSession } from '../context/PhotoBoothContext'
 import { layoutById } from '../data/layouts'
-import { backdropCss, stripBackdrops } from '../data/backdrops'
+import { backdropCategories, backdropStyle, stripBackdrops } from '../data/backdrops'
 import PhotoStrip from '../components/PhotoStrip'
 import FlowHeader from '../components/FlowHeader'
 import StripExports from '../components/StripExports'
@@ -12,6 +12,7 @@ import SaveStrip from '../components/SaveStrip'
 export default function ResultPage() {
   const { session, reset } = useSession()
   const previewRef = useRef(null)
+  const [category, setCategory] = useState('all')
   const [backdropId, setBackdropId] = useState('none')
   const [customColor, setCustomColor] = useState('#e8dfd1')
   const layout = layoutById(session.layoutId)
@@ -21,6 +22,9 @@ export default function ResultPage() {
     ? { id: 'custom', name: 'Custom (' + customColor.toUpperCase() + ')', type: 'solid', color: customColor }
     : (stripBackdrops.find(item => item.id === backdropId) ?? stripBackdrops[0])
   const hasBackdrop = backdrop.type !== 'none'
+  const visibleBackdrops = stripBackdrops.filter(item =>
+    item.id === 'none' || category === 'all' || item.category === category
+  )
 
   return <main className="wrap flow-page" id="main">
     <FlowHeader step="Preview" upload={session.mode === 'upload'} title="Your little keepsake."
@@ -28,7 +32,7 @@ export default function ResultPage() {
     <div className="result-grid">
       <section ref={previewRef} className="preview-stage result-stage" aria-label="Finished photo strip">
         {hasBackdrop
-          ? <div className="result-backdrop-mat" style={{ background: backdropCss(backdrop) }}>
+          ? <div className="result-backdrop-mat" style={backdropStyle(backdrop)}>
               <PhotoStrip {...session} layout={layout} />
             </div>
           : <PhotoStrip {...session} layout={layout} />}
@@ -39,13 +43,21 @@ export default function ResultPage() {
             <h2 id="backdrop-picker-title">Strip background</h2>
             <span className="backdrop-picker-current">{backdrop.name}</span>
           </div>
+          <div className="backdrop-categories" role="group" aria-label="Background style">
+            {backdropCategories.map(item => <button key={item.id} type="button"
+              className="backdrop-cat-pill"
+              aria-pressed={category === item.id}
+              onClick={() => setCategory(item.id)}>
+              {item.label}
+            </button>)}
+          </div>
           <div className="backdrop-swatches" role="group" aria-label="Choose a download background">
-            {stripBackdrops.map(item => <button key={item.id} type="button"
+            {visibleBackdrops.map(item => <button key={item.id} type="button"
               className={'backdrop-swatch' + (item.type === 'none' ? ' is-none' : '')}
               aria-label={item.name}
               title={item.name}
               aria-pressed={backdropId === item.id}
-              style={item.type === 'none' ? undefined : { background: backdropCss(item) }}
+              style={item.type === 'none' ? undefined : backdropStyle(item)}
               onClick={() => setBackdropId(item.id)}>
               {item.type === 'none' && <Ban size={17} strokeWidth={2} aria-hidden="true" />}
             </button>)}

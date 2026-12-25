@@ -33,6 +33,28 @@
   font-weight: 700;
   color: var(--teal);
 }
+.backdrop-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-block-end: 10px;
+}
+.backdrop-cat-pill {
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid var(--control-line);
+  border-radius: 999px;
+  background: var(--surface-card);
+  color: var(--muted);
+  font-size: .78rem;
+  font-weight: 750;
+  transition: background-color 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out;
+}
+.backdrop-cat-pill[aria-pressed="true"] {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: var(--ink-on-teal);
+}
 .backdrop-swatches {
   display: flex;
   flex-wrap: wrap;
