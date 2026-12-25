@@ -231,7 +231,7 @@
 
 .booth-countdown {
   position: absolute;
-  inset: auto 0 max(168px, calc(152px + var(--safe-edge)));
+  inset: auto 0 max(214px, calc(198px + var(--safe-edge)));
   z-index: 4;
   display: grid;
   justify-items: center;
@@ -289,7 +289,7 @@
 }
 .booth-filter-rail {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   overflow-x: auto;
   padding-inline: 2px;
   padding-block-end: 2px;
@@ -298,16 +298,33 @@
 .booth-filter-rail::-webkit-scrollbar { display: none; }
 .booth-filter-chip {
   flex: none;
-  min-height: 36px;
-  padding: 6px 12px;
-  border: 1px solid #f1f6f438;
-  border-radius: 999px;
-  background: #1020299c;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 68px;
+  padding: 4px;
+  border: 1.5px solid #f1f6f430;
+  border-radius: 12px;
+  background: #102029a8;
   backdrop-filter: blur(8px);
   color: var(--paper);
-  font-size: .78rem;
+  text-align: center;
+}
+.booth-filter-thumb {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--ink);
+}
+.booth-filter-name {
+  font-size: .66rem;
   font-weight: 700;
+  line-height: 1.15;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 .booth-filter-chip[aria-pressed="true"] {
   background: var(--grad-primary);

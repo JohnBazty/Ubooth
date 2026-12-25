@@ -2,7 +2,7 @@ import { Aperture, ArrowRight, Camera, Check, FlipHorizontal2, RotateCcw, Switch
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { useSession } from '../context/PhotoBoothContext'
-import { layoutById } from '../data/layouts'
+import { layoutById, samples } from '../data/layouts'
 import { filters, photoFilter } from '../data/filters'
 import { Photo } from '../components/PhotoStrip'
 import FlowHeader from '../components/FlowHeader'
@@ -293,7 +293,10 @@ export default function BoothPage() {
             className="booth-filter-chip" disabled={cameraBusy}
             aria-pressed={camera.filter === filter.id}
             onClick={() => setCamera({ filter: filter.id })}>
-            {filter.name}
+            <span className="booth-filter-thumb" aria-hidden="true">
+              <Photo shot={{ ...samples[0], filter: filter.id, intensity: 100 }} loading="lazy" />
+            </span>
+            <span className="booth-filter-name">{filter.name}</span>
           </button>)}
         </div>
 
