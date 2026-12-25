@@ -50,12 +50,12 @@
   position: absolute;
   inset: 50% auto auto 50%;
   z-index: 1;
-  transform: translate(-50%, -54%);
-  width: min(86%, 620px);
-  max-height: 62%;
+  transform: translate(-50%, -50%);
+  width: min(94%, 920px);
+  max-height: 76%;
   aspect-ratio: var(--guide-ratio, 3 / 2);
-  border-radius: 12px;
-  box-shadow: 0 0 0 9999px #0a14193d;
+  border-radius: 14px;
+  box-shadow: 0 0 0 9999px #0a141924;
   pointer-events: none;
 }
 .booth-corner {
