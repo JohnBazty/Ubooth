@@ -39,7 +39,7 @@
 .booth-camera-actions .button[aria-pressed="true"] { border-color: var(--teal); background: var(--teal); color: var(--paper); }
 .booth-camera-actions svg, .booth-dock svg { flex: none; }
 .booth-settings-note { grid-column: 1 / -1; color: var(--muted); font-size: .84rem; }
-.booth-tray { min-width: 0; padding: 13px; border: 1px solid var(--line); border-radius: 15px; background: var(--mint); }
+.booth-tray { min-width: 0; padding: 13px; border: 1px solid var(--line); border-radius: 15px; background: var(--grad-panel); }
 .booth-tray-header { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
 .booth-tray-header h2 { font: 800 1.1rem "DM Sans Variable", sans-serif; letter-spacing: 0; }
 .booth-tray-header span, .booth-dock-status { font-variant-numeric: tabular-nums; }

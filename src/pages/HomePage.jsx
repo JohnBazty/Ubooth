@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowRight, Camera, Images, Sparkles, WandSparkles } from 'lucide-react'
+import { Aperture, ArrowDown, ArrowRight, GalleryVerticalEnd, Palette, Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import PhotoStrip, { Photo } from '../components/PhotoStrip'
@@ -12,9 +12,9 @@ import './home.css'
 const featured = ['blue-checkered', 'pink-ribbon', 'analog-film', 'flower-garden']
 const filmLooks = filters.filter(({ id }) => ['original', 'black-and-white', 'warm-film', '2000s-digicam'].includes(id))
 const instructions = [
-  [Camera, 'Strike a pose', 'Pick a layout and take a few shots, or upload photos you already love.'],
-  [WandSparkles, 'Make it yours', 'Add a frame, a film look, and a little decoration.'],
-  [Images, 'See your strip', 'Preview your keepsake and go back to tweak the little things.'],
+  [Aperture, 'Pick a layout', 'Choose a strip or collage, then capture live or upload photos you already love.'],
+  [Palette, 'Style your strip', 'Add a frame, film filter, stickers, and a custom caption.'],
+  [GalleryVerticalEnd, 'Save or print', 'Download high-res PNG or JPG files, print at strip size, or save to your library.'],
 ]
 
 function FilmPreview() {
@@ -43,10 +43,10 @@ export default function HomePage() {
         <h1 id="home-title">Little moments,<br /><em>lasting memories.</em></h1>
         <p className="hero-description">A cozy online photobooth for silly faces, good friends, and the moments in between.</p>
         <div className="actions hero-actions">
-          <Link to="/layouts" className="button button-primary" onClick={reset}><Camera size={19} aria-hidden="true" /> Start Photobooth <ArrowRight size={17} aria-hidden="true" /></Link>
+          <Link to="/layouts" className="button button-primary" onClick={reset}><Aperture size={18} strokeWidth={1.85} aria-hidden="true" /> Take photos <ArrowRight size={16} strokeWidth={1.85} aria-hidden="true" /></Link>
           <UploadButton startNew />
         </div>
-        <Link className="text-link hero-link" to="/#how-it-works"><ArrowDown size={16} aria-hidden="true" /> How it works</Link>
+        <Link className="text-link hero-link" to="/#how-it-works"><ArrowDown size={16} strokeWidth={1.85} aria-hidden="true" /> See how it works</Link>
       </div>
       <figure className="hero-art">
         <div className="hero-prints" aria-hidden="true">
@@ -67,7 +67,7 @@ export default function HomePage() {
         <h2 id="how-title">How it works.</h2>
         <ol className="landing-steps">
           {instructions.map(([Icon, title, copy]) => <li key={title}>
-            <span className="step-icon"><Icon size={19} aria-hidden="true" /></span>
+            <span className="step-icon"><Icon size={18} strokeWidth={1.85} aria-hidden="true" /></span>
             <div><h3>{title}</h3><p>{copy}</p></div>
           </li>)}
         </ol>

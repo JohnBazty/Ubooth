@@ -67,17 +67,18 @@ export default function StripExports({ previewRef, frameId, layout }) {
   const printWidth = layout.columns > 1 || layout.count === 1 ? '4in' : '2in'
 
   return <div className="export-panel">
-    <h2>Save or print</h2>
+    <h2>Download or print</h2>
+    <p className="muted">PNG for crisp sharing, JPG for smaller files, or print at strip size.</p>
     <div className="actions export-actions">
       {files ? <>
-        <a className="button button-primary" href={files.png} download={filename + '.png'}><Download size={16} aria-hidden="true" /> Download PNG</a>
-        <a className="button button-outline" href={files.jpg} download={filename + '.jpg'}><Download size={16} aria-hidden="true" /> Download JPG</a>
+        <a className="button button-primary" href={files.png} download={filename + '.png'}><Download size={16} strokeWidth={1.85} aria-hidden="true" /> Download PNG</a>
+        <a className="button button-outline" href={files.jpg} download={filename + '.jpg'}><Download size={16} strokeWidth={1.85} aria-hidden="true" /> Download JPG</a>
       </> : <>
-        <button type="button" className="button button-primary" disabled><Download size={16} aria-hidden="true" /> Download PNG</button>
-        <button type="button" className="button button-outline" disabled><Download size={16} aria-hidden="true" /> Download JPG</button>
+        <button type="button" className="button button-primary" disabled><Download size={16} strokeWidth={1.85} aria-hidden="true" /> Download PNG</button>
+        <button type="button" className="button button-outline" disabled><Download size={16} strokeWidth={1.85} aria-hidden="true" /> Download JPG</button>
       </>}
       <button className="button button-outline" type="button" disabled={!files} onClick={() => window.print()}>
-        <Printer size={16} aria-hidden="true" /> Print
+        <Printer size={16} strokeWidth={1.85} aria-hidden="true" /> Print strip
       </button>
     </div>
     <p role="status" hidden={Boolean(files || error)}>Preparing your photo strip…</p>

@@ -45,11 +45,11 @@ function SaveToAccount({ user, session }) {
 }
 
 export default function SaveStrip({ session }) {
-  const { user, configured, loading } = useAuth()
+  const { user, configured, loading, openAuthModal } = useAuth()
   if (loading || !configured) return null
   return user
     ? <SaveToAccount key={user.id} user={user} session={session} />
-    : <Link className="button button-outline" to="/sign-in" state={{ returnTo: '/result' }}>
-      <Bookmark size={17} aria-hidden="true" /> Sign in to save
-    </Link>
+    : <button type="button" className="button button-outline" onClick={() => openAuthModal('sign-in')}>
+      <Bookmark size={16} strokeWidth={1.85} aria-hidden="true" /> Sign in to save
+    </button>
 }

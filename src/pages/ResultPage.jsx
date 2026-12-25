@@ -1,4 +1,4 @@
-import { ArrowLeft, Plus } from 'lucide-react'
+import { PenLine, RotateCcw } from 'lucide-react'
 import { useRef } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { useSession } from '../context/PhotoBoothContext'
@@ -23,8 +23,8 @@ export default function ResultPage() {
         <StripExports previewRef={previewRef} frameId={session.frameId} layout={layout} />
         <div className="actions result-session-actions">
           <SaveStrip session={session} />
-          <Link to="/editor" className="button button-outline"><ArrowLeft size={16} aria-hidden="true" /> Edit again</Link>
-          <Link to="/layouts" className="button button-outline" onClick={reset}><Plus size={18} aria-hidden="true" /> Start new session</Link>
+          <Link to="/editor" className="button button-outline"><PenLine size={16} strokeWidth={1.85} aria-hidden="true" /> Back to editor</Link>
+          <Link to="/layouts" className="button button-outline" onClick={reset}><RotateCcw size={16} strokeWidth={1.85} aria-hidden="true" /> Start a new strip</Link>
         </div>
       </div>
     </div>

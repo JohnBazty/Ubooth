@@ -1,4 +1,4 @@
-import { ArrowRight, Camera, Check, FlipHorizontal2, RotateCcw, SwitchCamera, X } from 'lucide-react'
+import { Aperture, ArrowRight, Camera, Check, FlipHorizontal2, Images, RotateCcw, SwitchCamera, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { useSession } from '../context/PhotoBoothContext'
@@ -141,7 +141,9 @@ export default function BoothPage() {
               if (live || connecting) liveCamera.stop()
               else liveCamera.start()
             }}>
-            <Camera size={17} aria-hidden="true" /> {live || connecting ? 'Use sample photos' : liveCamera.error ? 'Retry camera' : 'Enable camera'}
+            {live || connecting
+              ? <><Images size={16} strokeWidth={1.85} aria-hidden="true" /> Switch to sample photos</>
+              : <><Camera size={16} strokeWidth={1.85} aria-hidden="true" /> {liveCamera.error ? 'Retry camera' : 'Turn on camera'}</>}
           </button>
           <p>{live ? 'Camera photos stay in this browser.' : connecting ? 'Allow camera access in your browser.' : 'Try the booth with your camera or sample photos.'}</p>
         </div>
@@ -208,11 +210,11 @@ export default function BoothPage() {
         <span>{capturing ? shotStatus : complete ? 'Ready to edit' : shots.length + ' of ' + layout.count + ' captured'}</span>
       </div>
       {complete && !capturing
-        ? <Link className="button button-primary" ref={actionRef} to="/editor">Continue to editor <ArrowRight size={17} aria-hidden="true" /></Link>
+        ? <Link className="button button-primary" ref={actionRef} to="/editor">Customize strip <ArrowRight size={17} strokeWidth={1.85} aria-hidden="true" /></Link>
         : <button type="button" className={'button ' + (capturing ? 'button-outline' : 'button-primary')} ref={actionRef} disabled={connecting}
             onClick={capturing ? cancelCapture : () => startCapture(shots.length)}>
-            {capturing ? <><X size={18} aria-hidden="true" /> Cancel countdown</>
-              : <><Camera size={19} aria-hidden="true" /> Capture shot {shots.length + 1}</>}
+            {capturing ? <><X size={17} strokeWidth={1.85} aria-hidden="true" /> Cancel countdown</>
+              : <><Aperture size={18} strokeWidth={1.85} aria-hidden="true" /> Take photo {shots.length + 1}</>}
           </button>}
     </div>
   </main>

@@ -1,4 +1,4 @@
-import { ArrowRight, Camera, Check } from 'lucide-react'
+import { Aperture, ArrowRight, Check } from 'lucide-react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useSession } from '../context/PhotoBoothContext'
 import { layouts, layoutById } from '../data/layouts'
@@ -24,7 +24,7 @@ export default function LayoutPage() {
       <span>{session.uploads.length} {session.uploads.length === 1 ? 'photo' : 'photos'} uploaded</span>
       <UploadButton label="Replace photos" />
       <button type="button" className="button button-outline" onClick={reset}>
-        <Camera size={17} aria-hidden="true" /> Use camera instead
+        <Aperture size={16} strokeWidth={1.85} aria-hidden="true" /> Use camera instead
       </button>
     </div>}
     <div className="layout-grid" role="group" aria-label="Photo layout">
@@ -49,7 +49,7 @@ export default function LayoutPage() {
           (!fitsFrame(selected) ? ' · Starts with Classic White' : '')
         : featuredFrame?.layouts ? featuredFrame.name + ' fits the vertical strip layouts' : 'Select a layout to continue'}</p>
       <button type="button" className="button button-primary" disabled={!selected} onClick={() => navigate(upload ? '/editor' : '/booth')}>
-        Continue <ArrowRight size={18} aria-hidden="true" />
+        {upload ? 'Edit photo strip' : 'Open camera booth'} <ArrowRight size={17} strokeWidth={1.85} aria-hidden="true" />
       </button>
     </div>
   </main>

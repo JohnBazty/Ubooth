@@ -1,4 +1,4 @@
-import { ArrowRight, Eye, Frame, SlidersHorizontal, Smile, SwatchBook, Type, WandSparkles, X } from 'lucide-react'
+import { ArrowRight, Frame, Maximize2, Palette, SlidersHorizontal, Sticker, Type, WandSparkles, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { useSession } from '../context/PhotoBoothContext'
@@ -8,7 +8,7 @@ import EditorTools, { tabs } from '../components/EditorTools'
 import FlowHeader from '../components/FlowHeader'
 import './editor.css'
 
-const tabIcons = { Frames: Frame, Filters: WandSparkles, Colors: SwatchBook, Stickers: Smile, Text: Type, Adjustments: SlidersHorizontal }
+const tabIcons = { Frames: Frame, Filters: WandSparkles, Colors: Palette, Stickers: Sticker, Text: Type, Adjustments: SlidersHorizontal }
 
 export default function EditorPage() {
   const { session, update } = useSession()
@@ -90,7 +90,7 @@ export default function EditorPage() {
               key={item} tabIndex={item === tab ? 0 : -1} aria-selected={item === tab}
               ref={element => { tabButtons.current[item] = element }}
               onClick={() => setTab(item)} onKeyDown={event => navigateTabs(event, index)}>
-              <Icon size={17} aria-hidden="true" />{item}
+              <Icon size={16} strokeWidth={1.85} aria-hidden="true" />{item}
             </button>
           })}
         </div>
@@ -100,8 +100,8 @@ export default function EditorPage() {
       </section>
     </div>
     <div className="flow-actions sticky-actions editor-finish">
-      <button className="button button-outline" type="button" onClick={() => fullPreview.current.showModal()}><Eye size={17} aria-hidden="true" /> View full strip</button>
-      <Link className="button button-primary" to="/result">Finish editing <ArrowRight size={18} aria-hidden="true" /></Link>
+      <button className="button button-outline" type="button" onClick={() => fullPreview.current.showModal()}><Maximize2 size={16} strokeWidth={1.85} aria-hidden="true" /> Full preview</button>
+      <Link className="button button-primary" to="/result">Preview &amp; export <ArrowRight size={17} strokeWidth={1.85} aria-hidden="true" /></Link>
     </div>
     <dialog className="editor-full-preview" ref={fullPreview} aria-labelledby="editor-full-preview-title">
       <div className="editor-preview-bar">

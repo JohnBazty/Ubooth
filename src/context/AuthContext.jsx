@@ -7,7 +7,8 @@ const authRoutes = new Set(['/sign-in', '/saved', '/result'])
 
 export function AuthProvider({ children }) {
   const { pathname } = useLocation()
-  const needsAuth = supabaseConfigured && (hasStoredAuthSession() || authRoutes.has(pathname))
+  const [modal, setModal] = useState({ open: false, mode: 'sign-in' })
+  const needsAuth = supabaseConfigured && (modal.open || hasStoredAuthSession() || authRoutes.has(pathname))
   const [auth, setAuth] = useState(() => ({ user: null, loading: needsAuth, recovery: false }))
   const initialized = useRef(false)
 
@@ -49,7 +50,23 @@ export function AuthProvider({ children }) {
     setAuth(previous => ({ ...previous, recovery: false }))
   }, [])
 
-  return <AuthContext.Provider value={{ ...auth, clearRecovery, configured: supabaseConfigured }}>
+  const openAuthModal = useCallback((mode = 'sign-in') => {
+    setModal({ open: true, mode })
+  }, [])
+
+  const closeAuthModal = useCallback(() => {
+    setModal(previous => ({ ...previous, open: false }))
+  }, [])
+
+  return <AuthContext.Provider value={{
+    ...auth,
+    clearRecovery,
+    configured: supabaseConfigured,
+    authModalOpen: modal.open,
+    authModalMode: modal.mode,
+    openAuthModal,
+    closeAuthModal,
+  }}>
     {children}
   </AuthContext.Provider>
 }
