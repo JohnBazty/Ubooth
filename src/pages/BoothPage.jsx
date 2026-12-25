@@ -1,4 +1,4 @@
-import { Aperture, ArrowRight, Camera, Check, FlipHorizontal2, RotateCcw, SwitchCamera, Timer, X } from 'lucide-react'
+import { Aperture, ArrowRight, Camera, Check, FlipHorizontal2, RotateCcw, SwitchCamera, Timer, Upload, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { useSession } from '../context/PhotoBoothContext'
@@ -25,7 +25,9 @@ export default function BoothPage() {
   const [announcement, setAnnouncement] = useState('')
   const [captureError, setCaptureError] = useState('')
   const liveCamera = useBoothCamera()
+  const fileInputRef = useRef(null)
   const startedAutoCamera = useRef(false)
+  const [uploading, setUploading] = useState(false)
   const complete = Boolean(layout) && shots.length === layout.count
   const capturing = Boolean(capture)
   const live = liveCamera.status === 'ready'
@@ -142,6 +144,51 @@ export default function BoothPage() {
     setCapture(null)
   }
 
+  async function handleUploadFiles(event) {
+    const files = Array.from(event.target.files ?? [])
+    event.target.value = ''
+    if (!files.length) return
+    setUploading(true)
+    setCaptureError('')
+    try {
+      const converted = []
+      for (const file of files) {
+        const src = URL.createObjectURL(file)
+        const image = new Image()
+        image.src = src
+        try {
+          await image.decode()
+          const scale = Math.min(1, 1600 / Math.max(image.naturalWidth, image.naturalHeight))
+          const canvas = document.createElement('canvas')
+          canvas.width = Math.max(1, Math.round(image.naturalWidth * scale))
+          canvas.height = Math.max(1, Math.round(image.naturalHeight * scale))
+          const ctx = canvas.getContext('2d')
+          if (!ctx) throw new Error('This browser could not process the uploaded photo.')
+          ctx.drawImage(image, 0, 0, canvas.width, canvas.height)
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.92)
+          converted.push({ src: dataUrl, filter: camera.filter, intensity: 100, mirrored: false })
+        } finally {
+          URL.revokeObjectURL(src)
+        }
+      }
+      update(previous => {
+        const next = [...previous.shots]
+        let cursor = 0
+        for (const photo of converted) {
+          const empty = Array.from({ length: layout.count }, (_, i) => i).find(i => !next[i])
+          const target = empty ?? (cursor < layout.count ? cursor++ : -1)
+          if (target >= 0) next[target] = photo
+        }
+        return { shots: next }
+      })
+      setAnnouncement(converted.length === 1 ? 'Photo uploaded.' : converted.length + ' photos uploaded.')
+    } catch {
+      setCaptureError('Choose photos your browser can open, such as JPG, PNG, or WebP.')
+    } finally {
+      setUploading(false)
+    }
+  }
+
   function cycleTimer() {
     const next = delays[(delays.indexOf(camera.delay) + 1) % delays.length]
     setCamera({ delay: next })
@@ -166,7 +213,7 @@ export default function BoothPage() {
         <h2 id="booth-shots-title">Your shots</h2>
         <span>{filledCount} / {layout.count}</span>
       </div>
-      <p>{filledCount ? 'Tap any photo to retake it in the camera.' : 'Open your camera to take your photos.'}</p>
+      <p>{filledCount ? 'Tap any photo to retake it in the camera, or upload more.' : 'Open your camera or upload photos to fill your strip.'}</p>
       <ol className="booth-contact-sheet">
         {Array.from({ length: layout.count }, (_, index) => {
           const shot = shots[index]
@@ -198,6 +245,12 @@ export default function BoothPage() {
         <span>{complete ? 'Ready to edit' : filledCount + ' of ' + layout.count + ' captured'}</span>
       </div>
       <div className="booth-dock-actions">
+        <input ref={fileInputRef} type="file" accept="image/*" multiple hidden
+          aria-label="Upload photos" onChange={handleUploadFiles} />
+        <button type="button" className="button button-outline" disabled={uploading}
+          onClick={() => fileInputRef.current?.click()}>
+          <Upload size={17} strokeWidth={1.85} aria-hidden="true" /> {uploading ? 'Uploading…' : 'Upload photo'}
+        </button>
         {complete && <button type="button" className="button button-outline" onClick={() => openCamera(null)}>
           <Camera size={17} strokeWidth={1.85} aria-hidden="true" /> Open camera
         </button>}
