@@ -1,4 +1,4 @@
-import { Aperture, ArrowRight, Camera, Check, FlipHorizontal2, RotateCcw, SwitchCamera, Timer, Upload, X } from 'lucide-react'
+import { Aperture, ArrowRight, Camera, Check, Crop, FlipHorizontal2, RotateCcw, SwitchCamera, Timer, Upload, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { useSession } from '../context/PhotoBoothContext'
@@ -6,10 +6,16 @@ import { layoutById, samples } from '../data/layouts'
 import { filters, photoFilter } from '../data/filters'
 import { Photo } from '../components/PhotoStrip'
 import FlowHeader from '../components/FlowHeader'
+import PhotoCropModal from '../components/PhotoCropModal'
 import useBoothCamera from '../hooks/useBoothCamera'
 import './booth.css'
 
 const delays = [3, 5, 10]
+
+function parseAspect(ratio) {
+  const parts = String(ratio).split('/').map(Number)
+  return parts.length === 2 && parts[1] ? parts[0] / parts[1] : (parts[0] || 1)
+}
 
 export default function BoothPage() {
   const { session, update } = useSession()
@@ -26,6 +32,7 @@ export default function BoothPage() {
   const liveCamera = useBoothCamera()
   const fileInputRef = useRef(null)
   const [uploading, setUploading] = useState(false)
+  const [cropQueue, setCropQueue] = useState([])
   const complete = Boolean(layout) && shots.length === layout.count
   const capturing = Boolean(capture)
   const live = liveCamera.status === 'ready'
@@ -163,22 +170,88 @@ export default function BoothPage() {
           URL.revokeObjectURL(src)
         }
       }
-      update(previous => {
-        const next = [...previous.shots]
-        let cursor = 0
-        for (const photo of converted) {
-          const empty = Array.from({ length: layout.count }, (_, i) => i).find(i => !next[i])
-          const target = empty ?? (cursor < layout.count ? cursor++ : -1)
-          if (target >= 0) next[target] = photo
+      if (!converted.length) return
+      const occupied = [...shots]
+      let cursor = 0
+      const queued = []
+      for (const photo of converted) {
+        const empty = Array.from({ length: layout.count }, (_, i) => i).find(i => !occupied[i])
+        const target = empty ?? (cursor < layout.count ? cursor++ : -1)
+        if (target >= 0) {
+          occupied[target] = photo
+          queued.push({
+            src: photo.src,
+            slotIndex: target,
+            initialCrop: { x: 0, y: 0 },
+            initialZoom: 1,
+          })
         }
-        return { shots: next }
-      })
-      setAnnouncement(converted.length === 1 ? 'Photo uploaded.' : converted.length + ' photos uploaded.')
+      }
+      if (queued.length) {
+        setCropQueue(queued.map((item, index) => ({ ...item, step: index + 1, total: queued.length })))
+      }
     } catch {
       setCaptureError('Choose photos your browser can open, such as JPG, PNG, or WebP.')
     } finally {
       setUploading(false)
     }
+  }
+
+  function applyCroppedUpload({ dataUrl, crop, zoom }) {
+    const current = cropQueue[0]
+    if (!current) return
+    update(previous => {
+      const next = [...previous.shots]
+      next[current.slotIndex] = {
+        src: dataUrl,
+        originalSrc: current.src,
+        crop,
+        cropZoom: zoom,
+        filter: camera.filter,
+        intensity: 100,
+        mirrored: false,
+        uploaded: true,
+      }
+      return { shots: next }
+    })
+    setAnnouncement('Shot ' + (current.slotIndex + 1) + ' aligned and added.')
+    setCropQueue(previous => previous.slice(1))
+  }
+
+  function skipRemainingCrops() {
+    if (!cropQueue.length) return
+    const items = cropQueue
+    update(previous => {
+      const next = [...previous.shots]
+      for (const item of items) {
+        next[item.slotIndex] = {
+          src: item.src,
+          originalSrc: item.src,
+          crop: { x: 0, y: 0 },
+          cropZoom: 1,
+          filter: camera.filter,
+          intensity: 100,
+          mirrored: false,
+          uploaded: true,
+        }
+      }
+      return { shots: next }
+    })
+    setAnnouncement(items.length === 1 ? 'Photo added.' : items.length + ' photos added.')
+    setCropQueue([])
+  }
+
+  function openAlignForShot(index) {
+    const shot = shots[index]
+    if (!shot) return
+    setCropQueue([{
+      src: shot.originalSrc || shot.src,
+      slotIndex: index,
+      step: 1,
+      total: 1,
+      initialCrop: shot.crop ?? { x: 0, y: 0 },
+      initialZoom: shot.cropZoom ?? 1,
+    }])
   }
 
   function cycleTimer() {
@@ -205,18 +278,26 @@ export default function BoothPage() {
         <h2 id="booth-shots-title">Your shots</h2>
         <span>{filledCount} / {layout.count}</span>
       </div>
-      <p>{filledCount ? 'Tap any photo to retake it in the camera, or upload more.' : 'Open your camera or upload photos to fill your strip.'}</p>
+      <p>{filledCount ? 'Tap an uploaded photo to align or zoom it, or tap camera shots to retake.' : 'Open your camera or upload photos to fill your strip.'}</p>
       <ol className="booth-contact-sheet">
         {Array.from({ length: layout.count }, (_, index) => {
           const shot = shots[index]
           const label = 'Shot ' + (index + 1)
           return <li key={index}>
             {shot
-              ? <button className="booth-thumbnail" type="button" aria-label={'Retake ' + label.toLowerCase()}
-                  onClick={() => openCamera(index)}>
-                  <span className="booth-thumbnail-image"><Photo shot={shot} /></span>
-                  <span className="booth-thumbnail-label">{label}<RotateCcw size={14} aria-hidden="true" /></span>
-                </button>
+              ? shot.uploaded
+                ? <div className="booth-thumbnail booth-thumbnail-uploaded">
+                    <button type="button" className="booth-thumb-main" aria-label={'Align or zoom ' + label.toLowerCase()}
+                      onClick={() => openAlignForShot(index)}>
+                      <span className="booth-thumbnail-image"><Photo shot={shot} /></span>
+                      <span className="booth-thumbnail-label">{label}<span className="booth-align-tag"><Crop size={12} aria-hidden="true" /> Align</span></span>
+                    </button>
+                  </div>
+                : <button className="booth-thumbnail" type="button" aria-label={'Retake ' + label.toLowerCase()}
+                    onClick={() => openCamera(index)}>
+                    <span className="booth-thumbnail-image"><Photo shot={shot} /></span>
+                    <span className="booth-thumbnail-label">{label}<RotateCcw size={14} aria-hidden="true" /></span>
+                  </button>
               : <button className="booth-thumbnail booth-thumbnail-empty" type="button" data-next={index === activeSlot}
                   aria-label={'Take ' + label.toLowerCase()} onClick={() => openCamera(index)}>
                   <span className="booth-thumbnail-image"><Camera size={22} strokeWidth={1.75} aria-hidden="true" /></span>
@@ -395,5 +476,13 @@ export default function BoothPage() {
         {capturing ? 'Taking shot ' + (capture.index + 1) + ' in ' + capture.remaining + ' seconds.' : announcement}
       </p>
     </div>}
+
+    {cropQueue[0] && <PhotoCropModal
+      item={cropQueue[0]}
+      aspect={parseAspect(layout.ratio)}
+      onCancel={() => setCropQueue([])}
+      onSkipAll={cropQueue.length > 1 ? skipRemainingCrops : undefined}
+      onApply={applyCroppedUpload}
+    />}
   </main>
 }

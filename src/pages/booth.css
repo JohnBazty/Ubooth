@@ -9,6 +9,8 @@
 .booth-tray > p { margin-top: 4px; color: var(--muted); font-size: .88rem; }
 .booth-contact-sheet { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; padding: 0; margin: 14px 0 0; list-style: none; }
 .booth-thumbnail { width: 100%; display: block; padding: 5px; border: 1px solid var(--control-line); border-radius: 10px; text-align: start; background: var(--paper); }
+.booth-thumb-main { width: 100%; display: block; padding: 0; border: 0; background: transparent; color: inherit; text-align: start; }
+.booth-align-tag { display: inline-flex; align-items: center; gap: 3px; color: var(--teal); font-size: .72rem; font-weight: 800; }
 .booth-thumbnail-image { display: grid; place-items: center; aspect-ratio: 1.12; border-radius: 6px; overflow: hidden; color: var(--teal); background: var(--mint); }
 .booth-thumbnail-label { display: flex; justify-content: space-between; gap: 4px; align-items: center; min-height: 26px; padding-inline: 3px; font-size: .8rem; font-weight: 750; }
 .booth-thumbnail-label svg { flex: none; color: var(--teal); }
