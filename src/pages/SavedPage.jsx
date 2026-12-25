@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Aperture, ArrowRight, Bookmark, Download, LogOut, PenLine, Trash2 } from 'lucide-react'
+import { Aperture, ArrowRight, Bookmark, Camera, Download, LogOut, PenLine, Trash2 } from 'lucide-react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useSession } from '../context/PhotoBoothContext'
@@ -245,10 +245,16 @@ function SessionLibrary({ user }) {
       <div className="library-hero-copy">
         <h1>Saved strips.</h1>
         <p>Your private photobooth gallery. Download, edit, or print anytime.</p>
-        <span className="library-count-pill">
-          <Bookmark size={14} strokeWidth={2} aria-hidden="true" />
-          <span>{countLabel}</span>
-        </span>
+        <div className="library-hero-bar">
+          <Link className="button button-primary library-new-btn" to="/layouts" onClick={reset}>
+            <Camera size={16} strokeWidth={2} aria-hidden="true" />
+            New strip
+          </Link>
+          <span className="library-count-pill">
+            <Bookmark size={14} strokeWidth={2} aria-hidden="true" />
+            <span>{countLabel}</span>
+          </span>
+        </div>
       </div>
       <div className="library-account-card">
         <div className="library-account-identity">
