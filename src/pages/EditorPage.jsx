@@ -63,10 +63,10 @@ export default function EditorPage() {
     tabButtons.current[tabs[next]].focus()
   }
 
-  const back = session.mode === 'upload' ? '/layouts' : '/booth'
+  const back = session.savedId ? '/saved' : session.mode === 'upload' ? '/layouts' : '/booth'
   return <main className="wrap flow-page editor-page" id="main">
     <FlowHeader step="Edit" upload={session.mode === 'upload'} back={back}
-      backLabel={session.mode === 'upload' ? 'Layouts' : 'Booth'} title="Make it yours."
+      backLabel={session.savedId ? 'Saved strips' : session.mode === 'upload' ? 'Layouts' : 'Booth'} title="Make it yours."
       description={layout.name + ' · ' + layout.count + (layout.count === 1 ? ' photo' : ' photos')} />
     <div className="editor-grid">
       <section className="editor-preview" aria-labelledby="editor-preview-title">

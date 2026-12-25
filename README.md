@@ -10,13 +10,16 @@ npm run dev
 npm run build
 ```
 
-See the [roadmap](docs/project-roadmap.md) and [frontend architecture](docs/frontend-architecture.md) for the Phase 1 scope and implementation details.
+For sign-in and saved strips, copy `.env.example` to `.env.local` and set your Supabase publishable key. Restart Vite after changing the environment. Use those same environment variables when deploying the app.
+
+See the [roadmap](docs/project-roadmap.md) and [frontend architecture](docs/frontend-architecture.md) for implementation details.
 
 ## Database
 
 Ubooth uses hosted Postgres in the [Ubooth Supabase project](https://supabase.com/dashboard/project/qoqzhwgtxkmfyngjhrxd). The live database is the source of truth for the schema.
 
 - `photobooth_sessions` stores layout keys and editor state for saved sessions. Signed-in users can access only their own sessions.
-- `photobooth-photos` is a private Storage bucket for JPEG, PNG and WebP files. Store objects under `<user-id>/<session-id>/<filename>` and keep object paths in the session state when needed. Delete a session's files through the Storage API when removing the session.
+- `photobooth-photos` is a private Storage bucket for JPEG, PNG and WebP files. Saved strips store object paths under `<user-id>/<session-id>/<upload-id>/<filename>` and reopen them through authenticated downloads.
+- Supabase Auth provides email and password sign-in. Keep email confirmation enabled and configure a custom SMTP provider for public registration. When deploying, add the app's `/sign-in` URL to the project's Auth redirect allowlist.
 
 Manage tables in the [Table Editor](https://supabase.com/dashboard/project/qoqzhwgtxkmfyngjhrxd/editor) and apply SQL changes in the [SQL Editor](https://supabase.com/dashboard/project/qoqzhwgtxkmfyngjhrxd/sql). Database changes take effect in Supabase when applied. GitHub tracks the app and its database documentation.

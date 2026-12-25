@@ -25,6 +25,13 @@ export function PhotoBoothProvider({ children }) {
     uploadUrls.current = []
     setSession(freshSession())
   }
+  function loadSaved({ photos, ...state }) {
+    const shots = photos.map(({ blob, ...settings }) => ({ ...settings, src: URL.createObjectURL(blob) }))
+    uploadVersion.current += 1
+    uploadUrls.current.forEach(url => URL.revokeObjectURL(url))
+    uploadUrls.current = shots.map(shot => shot.src)
+    setSession({ ...freshSession(), ...state, mode: 'upload', shots, uploads: shots })
+  }
   useEffect(() => () => {
     uploadVersion.current += 1
     uploadUrls.current.forEach(url => URL.revokeObjectURL(url))
@@ -52,7 +59,7 @@ export function PhotoBoothProvider({ children }) {
     }
     uploadUrls.current.forEach(url => URL.revokeObjectURL(url))
     uploadUrls.current = uploads.map(photo => photo.src)
-    update({ ...(startNew ? freshSession() : {}), mode: 'upload', uploads, layoutId: null, shots: [] })
+    update({ ...(startNew ? freshSession() : {}), mode: 'upload', savedId: null, uploads, layoutId: null, shots: [] })
     return ''
   }
 
@@ -68,7 +75,7 @@ export function PhotoBoothProvider({ children }) {
     })
   }
 
-  return <SessionContext.Provider value={{ session, update, reset, addUploads, chooseLayout }}>{children}</SessionContext.Provider>
+  return <SessionContext.Provider value={{ session, update, reset, addUploads, chooseLayout, loadSaved }}>{children}</SessionContext.Provider>
 }
 
 export const useSession = () => useContext(SessionContext)

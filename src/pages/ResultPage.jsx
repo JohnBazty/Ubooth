@@ -6,6 +6,7 @@ import { layoutById } from '../data/layouts'
 import PhotoStrip from '../components/PhotoStrip'
 import FlowHeader from '../components/FlowHeader'
 import StripExports from '../components/StripExports'
+import SaveStrip from '../components/SaveStrip'
 
 export default function ResultPage() {
   const { session, reset } = useSession()
@@ -21,6 +22,7 @@ export default function ResultPage() {
       <div className="result-copy">
         <StripExports previewRef={previewRef} frameId={session.frameId} layout={layout} />
         <div className="actions result-session-actions">
+          <SaveStrip session={session} />
           <Link to="/editor" className="button button-outline"><ArrowLeft size={16} /> Edit again</Link>
           <Link to="/layouts" className="button button-outline" onClick={reset}><Plus size={18} /> Start new session</Link>
         </div>
