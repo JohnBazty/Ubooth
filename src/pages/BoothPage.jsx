@@ -158,7 +158,7 @@ export default function BoothPage() {
           if (!ctx) throw new Error('This browser could not process the uploaded photo.')
           ctx.drawImage(image, 0, 0, canvas.width, canvas.height)
           const dataUrl = canvas.toDataURL('image/jpeg', 0.92)
-          converted.push({ src: dataUrl, filter: camera.filter, intensity: 100, mirrored: false })
+          converted.push({ src: dataUrl, filter: camera.filter, intensity: 100, mirrored: false, uploaded: true })
         } finally {
           URL.revokeObjectURL(src)
         }

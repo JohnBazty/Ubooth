@@ -204,29 +204,34 @@ export default function EditorTools({ tab, session, update, shotIndex, setShotIn
     <label className="check-label"><input type="checkbox" checked={session.text.date} onChange={event => setText({ date: event.target.checked })} /> Add date stamp</label>
   </>
 
-  const alignIndex = shotIndex ?? 0
-  const alignShot = session.shots[alignIndex]
+  const uploadedIndices = session.shots
+    .map((shot, index) => shot.uploaded ? index : -1)
+    .filter(index => index >= 0)
+  const alignIndex = uploadedIndices.includes(shotIndex) ? shotIndex : uploadedIndices[0]
+  const alignShot = alignIndex !== undefined ? session.shots[alignIndex] : null
   const setAlignedShot = values => update(previous => ({
     shots: previous.shots.map((shot, index) => index === alignIndex ? { ...shot, ...values } : shot),
   }))
 
   return <>
-    <fieldset className="editor-filter-scope">
-      <legend>Align photo (or drag directly on preview)</legend>
-      {session.shots.length > 1 && <div className="editor-photo-options">
-        {session.shots.map((shot, index) => <button type="button" key={index}
-          aria-pressed={alignIndex === index} onClick={() => setShotIndex(index)}>
-          <Photo shot={shot} adjustments={session.adjustments} /> Shot {index + 1}
-        </button>)}
-      </div>}
-    </fieldset>
-    <Slider label="Photo zoom" min={100} max={220} value={Math.round((alignShot?.zoom ?? 1) * 100)} unit="%"
-      change={value => setAlignedShot({ zoom: Number((value / 100).toFixed(2)) })} />
-    <Slider label="Horizontal align" min={0} max={100} value={alignShot?.posX ?? 50} unit="%" change={posX => setAlignedShot({ posX })} />
-    <Slider label="Vertical align" min={0} max={100} value={alignShot?.posY ?? 46} unit="%" change={posY => setAlignedShot({ posY })} />
-    <button type="button" className="button button-outline editor-reset" onClick={() => setAlignedShot({ posX: 50, posY: 46, zoom: 1 })}>
-      <RotateCcw size={15} aria-hidden="true" /> Center photo
-    </button>
+    {alignShot && <>
+      <fieldset className="editor-filter-scope">
+        <legend>Align uploaded photo (or drag on preview)</legend>
+        {uploadedIndices.length > 1 && <div className="editor-photo-options">
+          {uploadedIndices.map(index => <button type="button" key={index}
+            aria-pressed={alignIndex === index} onClick={() => setShotIndex(index)}>
+            <Photo shot={session.shots[index]} adjustments={session.adjustments} /> Shot {index + 1}
+          </button>)}
+        </div>}
+      </fieldset>
+      <Slider label="Photo zoom" min={100} max={220} value={Math.round((alignShot.zoom ?? 1) * 100)} unit="%"
+        change={value => setAlignedShot({ zoom: Number((value / 100).toFixed(2)) })} />
+      <Slider label="Horizontal align" min={0} max={100} value={alignShot.posX ?? 50} unit="%" change={posX => setAlignedShot({ posX })} />
+      <Slider label="Vertical align" min={0} max={100} value={alignShot.posY ?? 46} unit="%" change={posY => setAlignedShot({ posY })} />
+      <button type="button" className="button button-outline editor-reset" onClick={() => setAlignedShot({ posX: 50, posY: 46, zoom: 1 })}>
+        <RotateCcw size={15} aria-hidden="true" /> Center photo
+      </button>
+    </>}
 
     {adjustments.map(([key, label, min, max]) => <Slider key={key} label={label} min={min} max={max}
       value={session.adjustments[key]} unit={['spacing', 'border'].includes(key) ? 'px' : '%'}

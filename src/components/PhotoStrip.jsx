@@ -42,9 +42,10 @@ export default function PhotoStrip({ layout, shots, frameId, colors, text, date,
     <div className="strip-photos">
       {shots.slice(0, layout.count).map((shot, index) => {
         const disposable = shot.filter === 'disposable-camera'
-        return <div className={'strip-window' + (onPhotoDown ? ' is-movable' : '') + (onPhotoDown && selectedPhoto === index ? ' is-selected-photo' : '')}
+        const movable = Boolean(onPhotoDown && shot.uploaded)
+        return <div className={'strip-window' + (movable ? ' is-movable' : '') + (movable && selectedPhoto === index ? ' is-selected-photo' : '')}
           key={index} data-film={disposable ? 'disposable' : undefined}
-          onPointerDown={onPhotoDown ? event => onPhotoDown(event, index, shot) : undefined}
+          onPointerDown={movable ? event => onPhotoDown(event, index, shot) : undefined}
           style={disposable ? { '--film-strength': (shot.intensity ?? 100) / 100 } : undefined}>
           <Photo shot={shot} adjustments={adjustments} alt={'Photo ' + (index + 1)}
             loading={imageLoading} fetchPriority={priorityFirst && index === 0 ? 'high' : undefined} />

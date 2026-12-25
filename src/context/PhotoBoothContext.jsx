@@ -47,7 +47,7 @@ export function PhotoBoothProvider({ children }) {
       image.src = src
       try {
         await image.decode()
-        return { src, filter: 'original', intensity: 100, mirrored: false }
+        return { src, filter: 'original', intensity: 100, mirrored: false, uploaded: true }
       } catch {
         URL.revokeObjectURL(src)
         return null

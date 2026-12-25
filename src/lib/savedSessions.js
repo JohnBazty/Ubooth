@@ -84,6 +84,7 @@ export async function savePhotoSession(userId, draftId, session) {
         filter: shot.filter,
         intensity: shot.intensity,
         mirrored: shot.mirrored,
+        uploaded: Boolean(shot.uploaded),
         posX: shot.posX ?? 50,
         posY: shot.posY ?? 46,
         zoom: shot.zoom ?? 1,

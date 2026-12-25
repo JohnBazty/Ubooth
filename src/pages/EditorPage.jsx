@@ -104,6 +104,7 @@ export default function EditorPage() {
   }
 
   const back = session.savedId ? '/saved' : session.mode === 'upload' ? '/layouts' : '/booth'
+  const hasUploadedPhotos = session.shots.some(shot => shot.uploaded)
   return <main className="wrap flow-page editor-page" id="main">
     <FlowHeader step="Edit" upload={session.mode === 'upload'} back={back}
       backLabel={session.savedId ? 'Saved strips' : session.mode === 'upload' ? 'Layouts' : 'Booth'} title="Make it yours."
@@ -113,7 +114,7 @@ export default function EditorPage() {
         <div className="editor-preview-bar">
           <div>
             <h2 id="editor-preview-title">Live preview</h2>
-            <p className="editor-drag-hint">Drag any photo directly to align it.</p>
+            {hasUploadedPhotos && <p className="editor-drag-hint">Drag any uploaded photo to align it.</p>}
           </div>
           <button className="button button-outline" type="button" aria-controls="editor-live-strip" aria-expanded={previewVisible}
             onClick={() => setPreviewVisible(visible => !visible)}>{previewVisible ? 'Hide preview' : 'Show preview'}</button>
